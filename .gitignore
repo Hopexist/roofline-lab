@@ -1,0 +1,8 @@
+node_modules
+dist
+.autorun
+.env
+.env.*
+test-results
+playwright-report
+*.tsbuildinfo
