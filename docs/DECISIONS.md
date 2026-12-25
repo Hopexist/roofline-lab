@@ -13,8 +13,9 @@ One line each: choice, then reason. Newest last.
 - A measured time is tied to the one chip it was run on. Applying it to every chip would invent efficiencies nobody measured.
 - NVIDIA H100 and H200 pages print TF32, FP16 and BF16 only "with sparsity", so dense is stored as half the printed figure and `note` says so.
 - L40S FP16 is stored as the printed dense 362.05 TFLOP/s, although half of the sparse 733 would be 366.5.
-- MI300X numbers come from AMD's ROCm documentation: AMD's product pages and datasheets timed out in every attempt on 2026-12-25.
-- MI300X TF32 is left out: the ROCm table calls it a vector rate, which conflicts with how the other matrix rows are listed.
+- MI300X numbers come from AMD's ROCm documentation, and are consistent with AMD's product page, which rounds FP16 to 1.3 PFLOPs and lists BF16 only with sparsity. That page timed out for automated fetches but opened in a browser on 2026-12-25.
+- MI300X TF32 is stored as a matrix rate, as AMD's product page labels it. The ROCm table calls the same rate a vector one.
+- T4 bandwidth is stored as 320 GB/s. NVIDIA's product page and product brief say 320, its datasheet says 300. The clock and bus width in the brief give 320, and the higher figure is the safe one for an upper bound.
 - MI325X, RTX 4090 and server CPUs are left out: no vendor page that could be opened confirmed all the numbers needed.
 - Memory type (HBM3 and so on) is not stored, because the pages used do not all print it.
 - Design direction: log-log chart paper on an instrument bench. The chart sheet is the page's one bold element; the rest is quiet.
@@ -34,3 +35,4 @@ One line each: choice, then reason. Newest last.
 - Crossing points are found by bisection on the kernel function itself, so no formula is written twice.
 - JSON import takes every kernel with its parameters. A test checks that the published schema matches the code.
 - The comparison is a view of the same page, set by the URL, so it needs no router. It uses published peaks and ignores the what-if sliders.
+- The measuring notebook writes two files: one the app imports, and one with the GPU, driver, versions and every sample. The import format stays strict that way.

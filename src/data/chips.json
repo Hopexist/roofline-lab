@@ -171,6 +171,14 @@
         "note": "AMD ROCm docs, Matrix FP32 row."
       },
       {
+        "precision": "tf32",
+        "unit": "matrix",
+        "flopsPerSec": 653700000000000,
+        "sourceUrl": "https://www.amd.com/en/products/accelerators/instinct/mi300/mi300x.html",
+        "retrieved": "2026-12-25",
+        "note": "Printed as Peak Single Precision (TF32 Matrix) Performance, 653.7 TFLOPs. The figure with structured sparsity is a separate row, 1.3 PFLOPs."
+      },
+      {
         "precision": "fp16",
         "unit": "matrix",
         "flopsPerSec": 1307400000000000,
@@ -295,6 +303,37 @@
         "sourceUrl": "https://www.nvidia.com/en-us/data-center/l40s/",
         "retrieved": "2026-12-25",
         "note": "Printed as 362.05 | 733*, where * is with sparsity. The dense figure is stored as printed, although it is not exactly half of 733."
+      }
+    ]
+  },
+  {
+    "id": "t4",
+    "name": "NVIDIA T4",
+    "shortName": "T4",
+    "vendor": "NVIDIA",
+    "variant": "PCIe, 16 GB",
+    "memory": {
+      "bytesPerSec": 320000000000,
+      "sourceUrl": "https://www.nvidia.com/en-us/data-center/tesla-t4/",
+      "retrieved": "2026-12-25",
+      "note": "Printed as 320+ GB/s. NVIDIA's product brief PB-09256 says up to 320 GB/s, from a 256-bit bus at 5,001 MHz. Its datasheet says 300 GB/s. The higher figure is stored because a roof is an upper bound."
+    },
+    "ceilings": [
+      {
+        "precision": "fp32",
+        "unit": "vector",
+        "flopsPerSec": 8100000000000,
+        "sourceUrl": "https://www.nvidia.com/en-us/data-center/tesla-t4/",
+        "retrieved": "2026-12-25",
+        "note": "Printed as Single Precision Performance (FP32), 8.1 TFLOPS."
+      },
+      {
+        "precision": "fp16",
+        "unit": "matrix",
+        "flopsPerSec": 65000000000000,
+        "sourceUrl": "https://www.nvidia.com/en-us/data-center/tesla-t4/",
+        "retrieved": "2026-12-25",
+        "note": "Printed as Mixed Precision (FP16/FP32), 65 FP16 TFLOPS. This is the Tensor Core rate. The page gives no figure with sparsity."
       }
     ]
   }

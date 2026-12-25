@@ -18,6 +18,7 @@
   --chip-3: #00897b;
   --chip-4: #8b52d1;
   --chip-5: #a87400;
+  --chip-6: #c93a7c;
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
@@ -38,6 +39,7 @@
   --chip-3: #12b09c;
   --chip-4: #a184ee;
   --chip-5: #c49218;
+  --chip-6: #e2609a;
 }
 
 * {

@@ -23,7 +23,7 @@ So SAXPY is memory bound on an H100. Doubling the chip's compute changes nothing
 
 ## What it does
 
-- Draws a log-log roofline for up to five chips, with up to 20 kernels.
+- Draws a log-log roofline for up to six chips, with up to 20 kernels.
 - Has nine kernel presets (SAXPY, dot, GEMV, GEMM, 7-point stencil, SpMV, FFT, Conv2D, LLM decode), plus custom kernels.
 - Compares a time you measured with the limit, on the chip you measured it on.
 - Scales FLOPs, bytes, bandwidth or peak to answer "what if".
@@ -34,7 +34,7 @@ So SAXPY is memory bound on an H100. Doubling the chip's compute changes nothing
 
 ## Chips
 
-NVIDIA H100 SXM, H200 SXM, A100 80GB SXM and L40S, and AMD MI300X. Every number in [`chips.json`](src/data/chips.json) has the page it came from, the date it was read and a note on how. All rates are dense: where a vendor prints only a figure with sparsity, the note says so.
+NVIDIA H100 SXM, H200 SXM, A100 80GB SXM, L40S and T4, and AMD MI300X. Every number in [`chips.json`](src/data/chips.json) has the page it came from, the date it was read and a note on how. All rates are dense: where a vendor prints only a figure with sparsity, the note says so.
 
 ## Run it
 
@@ -54,6 +54,10 @@ npm run cli -- --kernel gemm --n 4096 --precision fp32 --chip h100-sxm
 npm run cli -- --kernel llm --batch 32 --json
 npm run cli -- --help
 ```
+
+## Measure it yourself
+
+[`notebooks/measure.ipynb`](https://colab.research.google.com/github/Hopexist/roofline-lab/blob/main/notebooks/measure.ipynb) times SAXPY, dot, GEMV and GEMM on a free Colab T4 and writes a JSON file the app can import. No results from it are included yet.
 
 ## Limits
 
