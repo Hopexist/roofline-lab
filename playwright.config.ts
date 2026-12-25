@@ -5,10 +5,10 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   reporter: 'list',
-  use: { baseURL: 'http://localhost:4173/roofline-lab/', trace: 'retain-on-failure' },
+  use: { baseURL: 'http://localhost:4317/roofline-lab/', trace: 'retain-on-failure' },
   webServer: {
     command: 'npm run preview',
-    url: 'http://localhost:4173/roofline-lab/',
+    url: 'http://localhost:4317/roofline-lab/',
     reuseExistingServer: false,
   },
 })
