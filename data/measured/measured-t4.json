@@ -1,0 +1,152 @@
+{
+  "$schema": "https://hopexist.github.io/roofline-lab/kernels.schema.json",
+  "kernels": [
+    {
+      "kernel": "saxpy",
+      "precision": "fp32",
+      "name": "SAXPY n=5e7",
+      "params": {
+        "n": 50000000
+      },
+      "measured": {
+        "timeMs": 2.4499480000201856,
+        "chip": "t4"
+      }
+    },
+    {
+      "kernel": "saxpy",
+      "precision": "fp32",
+      "name": "SAXPY n=1e8",
+      "params": {
+        "n": 100000000
+      },
+      "measured": {
+        "timeMs": 5.005333000013934,
+        "chip": "t4"
+      }
+    },
+    {
+      "kernel": "saxpy",
+      "precision": "fp32",
+      "name": "SAXPY n=2e8",
+      "params": {
+        "n": 200000000
+      },
+      "measured": {
+        "timeMs": 9.96592650002981,
+        "chip": "t4"
+      }
+    },
+    {
+      "kernel": "dot",
+      "precision": "fp32",
+      "name": "Dot n=5e7",
+      "params": {
+        "n": 50000000
+      },
+      "measured": {
+        "timeMs": 1.5435920000186343,
+        "chip": "t4"
+      }
+    },
+    {
+      "kernel": "dot",
+      "precision": "fp32",
+      "name": "Dot n=1e8",
+      "params": {
+        "n": 100000000
+      },
+      "measured": {
+        "timeMs": 3.1251420000160124,
+        "chip": "t4"
+      }
+    },
+    {
+      "kernel": "dot",
+      "precision": "fp32",
+      "name": "Dot n=2e8",
+      "params": {
+        "n": 200000000
+      },
+      "measured": {
+        "timeMs": 6.252852500011841,
+        "chip": "t4"
+      }
+    },
+    {
+      "kernel": "gemv",
+      "precision": "fp32",
+      "name": "GEMV 8192",
+      "params": {
+        "m": 8192,
+        "n": 8192
+      },
+      "measured": {
+        "timeMs": 1.0158480000086456,
+        "chip": "t4"
+      }
+    },
+    {
+      "kernel": "gemv",
+      "precision": "fp32",
+      "name": "GEMV 16384",
+      "params": {
+        "m": 16384,
+        "n": 16384
+      },
+      "measured": {
+        "timeMs": 3.9846165000199107,
+        "chip": "t4"
+      }
+    },
+    {
+      "kernel": "gemv",
+      "precision": "fp32",
+      "name": "GEMV 24576",
+      "params": {
+        "m": 24576,
+        "n": 24576
+      },
+      "measured": {
+        "timeMs": 8.938357000005226,
+        "chip": "t4"
+      }
+    },
+    {
+      "kernel": "gemm",
+      "precision": "fp32",
+      "name": "GEMM 2048",
+      "params": {
+        "n": 2048
+      },
+      "measured": {
+        "timeMs": 4.75800449999042,
+        "chip": "t4"
+      }
+    },
+    {
+      "kernel": "gemm",
+      "precision": "fp32",
+      "name": "GEMM 4096",
+      "params": {
+        "n": 4096
+      },
+      "measured": {
+        "timeMs": 34.679539500018564,
+        "chip": "t4"
+      }
+    },
+    {
+      "kernel": "gemm",
+      "precision": "fp32",
+      "name": "GEMM 8192",
+      "params": {
+        "n": 8192
+      },
+      "measured": {
+        "timeMs": 290.2866549999885,
+        "chip": "t4"
+      }
+    }
+  ]
+}

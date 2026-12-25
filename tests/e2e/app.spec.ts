@@ -252,3 +252,22 @@ test('charts shrink with the window, so the page never scrolls sideways', async 
   await expect.poll(() => chart.evaluate((el) => el.getBoundingClientRect().width)).toBeLessThan(375)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
 })
+
+test('shows the T4 runs with their efficiency and loads them on the chart', async ({ page }) => {
+  await page.goto('./')
+  const measured = page.getByRole('region', { name: 'Measured on T4', exact: true })
+  const line = (name: string) => measured.getByRole('row').filter({ has: page.getByRole('rowheader', { name, exact: true }) })
+  await expect(line('SAXPY n=1e8')).toContainText('74.9%')
+  await expect(line('SAXPY n=1e8')).toContainText('79.9%')
+  await expect(line('GEMM 2048')).toContainText('throttled state')
+  await expect(measured).toContainText('780 MHz, 90.9% of the clock-adjusted roof, 44.6% of the published one.')
+  await expect(measured.getByRole('img', { name: /20 timed runs of GEMM 2048/ }).locator('circle')).toHaveCount(20)
+
+  await measured.getByRole('button', { name: 'Replace the chart with these runs' }).click()
+  await expect(page.locator('svg g.point')).toHaveCount(12)
+  await expect(page.locator('svg .measured')).toHaveCount(12)
+  await expect(reading(page)).toContainText('76.5% of attainable')
+  await expect(page).toHaveURL(/c=t4/)
+  await page.reload()
+  await expect(page.locator('svg .measured')).toHaveCount(12)
+})

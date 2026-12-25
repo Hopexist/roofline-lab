@@ -2,11 +2,13 @@ import { Component, useEffect, useMemo, useRef, useState, type ReactNode } from 
 import { sentence } from '../core/format.ts'
 import { isChanged, NO_CHANGE, type WhatIf } from '../core/roofline.ts'
 import { CHIPS } from '../data/chips.ts'
+import { MEASURED_CHIP, MEASURED_KERNELS } from '../data/measured.ts'
 import { Chart } from './Chart.tsx'
 import { Compare } from './Compare.tsx'
 import { Explore } from './Explore.tsx'
 import { exportCsv, exportSvg } from './export.ts'
 import { KernelPanel } from './KernelPanel.tsx'
+import { Measured } from './Measured.tsx'
 import { buildResults, buildRoofs, chipColor, resultKey, type Result } from './model.ts'
 import { ChipSources, Guide, ResultsTable, WhatIfPanel } from './Panels.tsx'
 import { Readout } from './Readout.tsx'
@@ -251,6 +253,13 @@ export function App() {
               </section>
             </div>
 
+            <Measured
+              onLoad={() => {
+                patch({ chips: [MEASURED_CHIP.id], kernels: MEASURED_KERNELS, whatIf: NO_CHANGE, selected: { kernel: 0, chip: MEASURED_CHIP.id } })
+                showChart()
+              }}
+            />
+
             <Explore
               view={state}
               full={kernels.length >= MAX_KERNELS}
@@ -266,7 +275,7 @@ export function App() {
       </main>
       <footer>
         <p>
-          A roofline is an upper bound. It leaves out latency, cache levels, occupancy and communication, so real kernels land on or below these lines. Nothing here was measured on a GPU.{' '}
+          A roofline is an upper bound. It leaves out latency, cache levels, occupancy and communication, so real kernels land on or below these lines. Only the T4 example was measured on a GPU. Every other chip is theoretical.{' '}
           <a href="https://github.com/Hopexist/roofline-lab/blob/main/docs/MODEL.md">How the model works</a>
         </p>
       </footer>

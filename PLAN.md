@@ -88,6 +88,7 @@ Run `frontend-design` first and write the direction in `docs/DECISIONS.md`. It s
 Newest first: time, phase, what landed, what is next.
 
 - 2026-12-25 01:25, phase 6: cache and batch sweeps, JSON import with schema, chip comparison. Cache roofs skipped for lack of a source. Next: nothing planned.
+- 2026-12-25 02:00, after phase 6: T4 and MI300X TF32 added, twelve kernels measured on a Colab T4, with efficiencies in the app and README. Next: nothing planned.
 - 2026-12-25 01:20, phase 5: review and fixes, all chip sources reopened and matched, MODEL.md, README, live site checked. Next: phase 6 backlog.
 - 2026-12-25 01:15, phases 3 and 4: chart, kernel form, results table, what-if, URL state, CSV and SVG, both themes, accessibility scan. Next: docs, review, live check.
 - 2026-12-25 01:02, phases 1 and 2: core model, golden and property tests, five sourced chips, CLI. Next: the app.

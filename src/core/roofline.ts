@@ -142,6 +142,9 @@ export const scaleChip = (chip: Chip, w: WhatIf): Chip => ({
   ceilings: chip.ceilings.map((c) => ({ ...c, flopsPerSec: c.flopsPerSec * w.peak })),
 })
 
+/** An estimate of the peak at a lower clock. It assumes that the published peak is for the maximum clock. */
+export const clockAdjustedPeak = (peak: number, clock: number, maxClock: number) => (peak * clock) / maxClock
+
 /** A measured time belongs to the real run, so a hypothetical change drops it. */
 export function scaleWork<T extends Work>(work: T, w: WhatIf): T {
   const scaled = { ...work, flops: work.flops * w.flops, bytes: work.bytes * w.bytes }

@@ -59,6 +59,10 @@ All stored peaks are dense. Several vendor pages print figures that assume spars
 
 A measured time gives achieved FLOP/s, and efficiency = achieved / attainable. It applies only to the chip it was measured on. Efficiency above 100% breaks the bound, so an input must be wrong. The app warns and does not clamp it. A what-if change drops the measured time, because the run did not happen on that hypothetical chip.
 
+### Clock-adjusted roof
+
+For the T4 runs the app also shows peak × recorded SM clock ÷ maximum SM clock. It assumes that the published peak is for the maximum clock and that compute scales with the clock. It is an estimate: each clock is one reading from a separate pass, not from the timed runs. It never replaces the published roof, and efficiency always uses the published one.
+
 ## What a roofline leaves out
 
 - **Latency.** Pointer chasing and small transfers never reach the published bandwidth.

@@ -57,7 +57,7 @@ export function Readout({ result, changed }: { result: Result; changed: boolean 
           </div>
           {a.efficiency !== undefined && (
             <div>
-              <dt>Your measured run</dt>
+              <dt>Measured run</dt>
               <dd>
                 {rate(a.achieved!)}, <b>{percent(a.efficiency)}</b> of attainable
               </dd>

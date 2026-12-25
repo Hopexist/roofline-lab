@@ -712,6 +712,19 @@ table small {
   stroke-width: 2;
 }
 
+.explore > .actions {
+  margin: 14px 0;
+}
+.explore .scroll + p {
+  margin-top: 12px;
+}
+.explore .beside {
+  display: block;
+}
+.sweep .adjusted {
+  stroke-dasharray: 6 4;
+}
+
 /* Comparison */
 .compare {
   max-width: 900px;

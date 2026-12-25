@@ -36,3 +36,6 @@ One line each: choice, then reason. Newest last.
 - JSON import takes every kernel with its parameters. A test checks that the published schema matches the code.
 - The comparison is a view of the same page, set by the URL, so it needs no router. It uses published peaks and ignores the what-if sliders.
 - The measuring notebook writes two files: one the app imports, and one with the GPU, driver, versions and every sample. The import format stays strict that way.
+- The clock-adjusted roof has its own small chart. It comes from three single clock readings, so it is kept off the main chart, which shows published figures only.
+- The T4 example replaces the kernels on the chart instead of adding to them, because twelve more could pass the limit of 20. The button says so.
+- Measured files are stored byte for byte as the notebook wrote them, and a test ties the README figures to them.
