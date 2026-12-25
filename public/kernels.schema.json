@@ -1,0 +1,370 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hopexist.github.io/roofline-lab/kernels.schema.json",
+  "title": "roofline-lab kernels",
+  "description": "Kernels to plot on a roofline. Sizes that are left out use the defaults shown in the app.",
+  "type": "object",
+  "required": [
+    "kernels"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "kernels": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "kernel"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "kernel": {
+            "enum": [
+              "saxpy",
+              "dot",
+              "gemv",
+              "gemm",
+              "stencil7",
+              "spmv",
+              "fft",
+              "conv2d",
+              "llm",
+              "custom"
+            ]
+          },
+          "precision": {
+            "enum": [
+              "fp64",
+              "fp32",
+              "tf32",
+              "fp16",
+              "bf16"
+            ],
+            "description": "Defaults to the usual precision of the kernel."
+          },
+          "name": {
+            "type": "string"
+          },
+          "params": {
+            "type": "object"
+          },
+          "measured": {
+            "type": "object",
+            "required": [
+              "timeMs",
+              "chip"
+            ],
+            "additionalProperties": false,
+            "description": "A run you timed, and the chip it ran on.",
+            "properties": {
+              "timeMs": {
+                "type": "number",
+                "minimum": 1e-9,
+                "maximum": 1000000000000
+              },
+              "chip": {
+                "enum": [
+                  "h100-sxm",
+                  "a100-80gb-sxm",
+                  "mi300x",
+                  "h200-sxm",
+                  "l40s"
+                ]
+              }
+            }
+          }
+        },
+        "oneOf": [
+          {
+            "properties": {
+              "kernel": {
+                "const": "saxpy"
+              },
+              "params": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "n": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Vector length n"
+                  },
+                  "writeAllocate": {
+                    "enum": [
+                      0,
+                      1
+                    ],
+                    "description": "Count write-allocate traffic"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "kernel": {
+                "const": "dot"
+              },
+              "params": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "n": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Vector length n"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "kernel": {
+                "const": "gemv"
+              },
+              "params": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "n": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Columns n"
+                  },
+                  "m": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Rows m"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "kernel": {
+                "const": "gemm"
+              },
+              "params": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "n": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Columns of B and C, n"
+                  },
+                  "m": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Rows of A and C, m"
+                  },
+                  "k": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Inner size k"
+                  },
+                  "cache": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1e+30,
+                    "description": "Finite cache S in elements (0 = everything fits)"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "kernel": {
+                "const": "stencil7"
+              },
+              "params": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "cells": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Grid cells N"
+                  },
+                  "noReuse": {
+                    "enum": [
+                      0,
+                      1
+                    ],
+                    "description": "No cache reuse"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "kernel": {
+                "const": "spmv"
+              },
+              "params": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "rows": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Rows"
+                  },
+                  "cols": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Columns"
+                  },
+                  "nnz": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Nonzeros"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "kernel": {
+                "const": "fft"
+              },
+              "params": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "n": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Points N (a power of two)"
+                  },
+                  "passes": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Passes over memory"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "kernel": {
+                "const": "conv2d"
+              },
+              "params": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "cin": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Input channels"
+                  },
+                  "cout": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Output channels"
+                  },
+                  "kh": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Kernel height"
+                  },
+                  "kw": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Kernel width"
+                  },
+                  "hin": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Input height"
+                  },
+                  "win": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Input width"
+                  },
+                  "hout": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Output height"
+                  },
+                  "wout": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Output width"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "kernel": {
+                "const": "llm"
+              },
+              "params": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "params": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Parameters P"
+                  },
+                  "batch": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Batch size B"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "kernel": {
+                "const": "custom"
+              },
+              "params": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "flops": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1e+30,
+                    "description": "FLOPs"
+                  },
+                  "bytes": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1e+30,
+                    "description": "Bytes moved to or from memory"
+                  },
+                  "matrix": {
+                    "enum": [
+                      0,
+                      1
+                    ],
+                    "description": "Runs on matrix units"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

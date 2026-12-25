@@ -1,6 +1,7 @@
 import { useId, useRef, useState, type FormEvent } from 'react'
-import { CSV_EXAMPLE, parseKernelCsv, type CsvResult } from '../core/csv.ts'
+import { CSV_EXAMPLE, parseKernelCsv, type ImportResult } from '../core/csv.ts'
 import { precisionLabel } from '../core/format.ts'
+import { JSON_EXAMPLE, parseKernelJson } from '../core/json.ts'
 import { KERNEL_KINDS, KERNELS, kernelNames, kernelWork, resolveParams, type KernelKind, type KernelSpec } from '../core/kernels.ts'
 import { InputError, PRECISIONS, type Precision } from '../core/roofline.ts'
 import { CHIPS } from '../data/chips.ts'
@@ -62,7 +63,7 @@ export function KernelPanel({ kernels, onChange }: Props) {
   const [draft, setDraft] = useState(() => newDraft('saxpy'))
   const [editing, setEditing] = useState<number | null>(null)
   const [error, setError] = useState('')
-  const [csv, setCsv] = useState<(CsvResult & { fatal?: string }) | null>(null)
+  const [csv, setCsv] = useState<(ImportResult & { fatal?: string }) | null>(null)
   const heading = useRef<HTMLHeadingElement>(null)
   const names = kernelNames(kernels)
   const def = KERNELS[draft.kind]
@@ -92,12 +93,13 @@ export function KernelPanel({ kernels, onChange }: Props) {
 
   async function importFile(file: File) {
     try {
-      const result = parseKernelCsv(await file.text(), CHIPS.map((c) => c.id))
+      const parse = file.name.toLowerCase().endsWith('.json') ? parseKernelJson : parseKernelCsv
+      const result = parse(await file.text(), CHIPS.map((c) => c.id))
       const room = Math.max(0, MAX_KERNELS - kernels.length)
       const kept = result.kernels.slice(0, room)
       const errors = [...result.errors]
       if (kept.length < result.kernels.length) {
-        errors.push({ line: 0, message: `${result.kernels.length - kept.length} more rows were left out: the chart holds ${MAX_KERNELS} kernels.` })
+        errors.push({ where: 'Chart full', message: `${result.kernels.length - kept.length} more were left out: the chart holds ${MAX_KERNELS} kernels.` })
       }
       setCsv({ kernels: kept, errors })
       if (kept.length) onChange([...kernels, ...kept], kernels.length)
@@ -233,14 +235,19 @@ export function KernelPanel({ kernels, onChange }: Props) {
       </form>
 
       <details className="csv">
-        <summary>Import kernels from CSV</summary>
-        <p>One kernel per row. unit, measured_ms and measured_on may be left out.</p>
+        <summary>Import kernels from a file</summary>
+        <p>CSV: one custom kernel per row. unit, measured_ms and measured_on may be left out.</p>
         <pre tabIndex={0}>{CSV_EXAMPLE}</pre>
+        <p>
+          JSON: any kernel with its parameters. The format is published as a{' '}
+          <a href={`${import.meta.env.BASE_URL}kernels.schema.json`}>JSON Schema</a>.
+        </p>
+        <pre tabIndex={0}>{JSON_EXAMPLE}</pre>
         <label>
-          CSV file
+          CSV or JSON file
           <input
             type="file"
-            accept=".csv,text/csv"
+            accept=".csv,.json,text/csv,application/json"
             onChange={(e) => {
               const file = e.target.files?.[0]
               if (file) void importFile(file)
@@ -255,8 +262,7 @@ export function KernelPanel({ kernels, onChange }: Props) {
               <ul className="error">
                 {csv.errors.map((e, i) => (
                   <li key={i}>
-                    {e.line ? `Line ${e.line}: ` : ''}
-                    {e.message}
+                    {e.where}: {e.message}
                   </li>
                 ))}
               </ul>

@@ -15,7 +15,7 @@ describe('CSV import', () => {
     const text = 'name,flops,bytes,precision\r\n"a, ""b""",1,2,FP32\r\n\r\nbad,-1,2,fp32\r\nbad,1,,fp32\r\nbad,1,2,int8\r\n'
     const { kernels, errors } = parseKernelCsv(text, [])
     expect(kernels.map((k) => k.name)).toEqual(['a, "b"'])
-    expect(errors.map((e) => e.line)).toEqual([4, 5, 6])
+    expect(errors.map((e) => e.where)).toEqual(['Line 4', 'Line 5', 'Line 6'])
     expect(errors[0]!.message).toMatch(/negative/)
     expect(errors[2]!.message).toMatch(/int8/)
   })
@@ -52,6 +52,8 @@ describe('URL state', () => {
       ],
       whatIf: { flops: 1, bytes: 0.5, bandwidth: 2, peak: 1 },
       selected: { kernel: 1, chip: 'l40s' },
+      explore: { cache: 12.25, batch: 3 },
+      compare: ['a100-80gb-sxm', 'l40s'],
     }
     expect(decodeState(encodeState(state))).toEqual({ state, problems: [] })
     const empty = { ...state, chips: [], kernels: [], selected: null }
@@ -61,10 +63,10 @@ describe('URL state', () => {
     expect(decodeState('')).toEqual({ state: STARTER, problems: [] })
   })
   it('opens a damaged link and says what it skipped', () => {
-    const { state, problems } = decodeState('?c=h100-sxm,nope&k=saxpy~fp32~n:-5&k=zzz&k=dot~fp32&w=9,1,1,1&s=7~h100-sxm')
+    const { state, problems } = decodeState('?c=h100-sxm,nope&k=saxpy~fp32~n:-5&k=zzz&k=dot~fp32&w=9,1,1,1&s=7~h100-sxm&x=99,1&v=h100-sxm,zzz')
     expect(state.kernels).toHaveLength(1)
     expect(state.selected).toBeNull()
-    expect(problems).toHaveLength(4)
+    expect(problems).toHaveLength(6)
   })
 })
 

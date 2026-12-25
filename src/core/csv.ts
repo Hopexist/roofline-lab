@@ -7,10 +7,10 @@ export const CSV_EXAMPLE = `name,flops,bytes,precision,unit,measured_ms,measured
 Particle push,4.2e11,9.6e10,fp32,vector,41,h100-sxm
 Attention block,8e12,3e10,fp16,matrix,,`
 
-export interface CsvResult {
+export interface ImportResult {
   kernels: KernelSpec[]
-  /** `line` is the line in the file, counting the header as 1. */
-  errors: { line: number; message: string }[]
+  /** `where` names the line (the header is line 1) or the entry. */
+  errors: { where: string; message: string }[]
 }
 
 /** Splits CSV text into rows, with quoted fields, doubled quotes and CRLF handled. */
@@ -52,7 +52,7 @@ function splitRows(text: string): { line: number; cells: string[] }[] {
 }
 
 /** Good rows are returned even when others fail, so one typo does not lose the file. */
-export function parseKernelCsv(text: string, chipIds: string[]): CsvResult {
+export function parseKernelCsv(text: string, chipIds: string[]): ImportResult {
   const [head, ...body] = splitRows(text)
   if (!head) throw new InputError('The file is empty.')
   const header = head.cells.map((c) => c.toLowerCase())
@@ -60,7 +60,7 @@ export function parseKernelCsv(text: string, chipIds: string[]): CsvResult {
   if (missing.length) throw new InputError(`The header row is missing: ${missing.join(', ')}.`)
 
   const kernels: KernelSpec[] = []
-  const errors: CsvResult['errors'] = []
+  const errors: ImportResult['errors'] = []
   for (const { line, cells } of body) {
     const get = (column: (typeof CSV_COLUMNS)[number]) => cells[header.indexOf(column)] ?? ''
     const number = (column: 'flops' | 'bytes' | 'measured_ms') => (get(column) === '' ? NaN : Number(get(column)))
@@ -86,7 +86,7 @@ export function parseKernelCsv(text: string, chipIds: string[]): CsvResult {
       kernels.push(spec)
     } catch (error) {
       if (!(error instanceof InputError)) throw error
-      errors.push({ line, message: error.message })
+      errors.push({ where: `Line ${line}`, message: error.message })
     }
   }
   if (!body.length) throw new InputError('The file has a header but no kernels.')

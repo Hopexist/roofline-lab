@@ -91,9 +91,9 @@ test('zero bytes is plotted at infinite OI', async ({ page }) => {
 
 test('imports a CSV and reports bad rows by line', async ({ page }) => {
   await page.goto('./')
-  await page.getByText('Import kernels from CSV').click()
+  await page.getByText('Import kernels from a file').click()
   const text = 'name,flops,bytes,precision\nGood one,1e12,1e10,fp32\nBad one,-1,1e10,fp32\nWorse,1,1,int8\n'
-  await page.getByLabel('CSV file').setInputFiles({ name: 'k.csv', mimeType: 'text/csv', buffer: Buffer.from(text) })
+  await page.getByLabel('CSV or JSON file').setInputFiles({ name: 'k.csv', mimeType: 'text/csv', buffer: Buffer.from(text) })
   await expect(page.getByText('Kernels added: 1')).toBeVisible()
   await expect(page.getByText('Line 3: FLOPs cannot be negative.')).toBeVisible()
   await expect(page.getByText(/Line 4: Unknown precision "int8"/)).toBeVisible()
@@ -176,12 +176,54 @@ test('exports CSV and SVG', async ({ page }) => {
   expect(await page.evaluate((s) => new DOMParser().parseFromString(s, 'image/svg+xml').querySelector('parsererror'), svg)).toBeNull()
 })
 
+test('imports JSON with parameters and a measured time', async ({ page }) => {
+  await page.goto('./')
+  await page.getByText('Import kernels from a file').click()
+  const example = await page.locator('.csv pre').last().innerText()
+  await page.getByLabel('CSV or JSON file').setInputFiles({ name: 'k.json', mimeType: 'application/json', buffer: Buffer.from(example) })
+  await expect(page.getByText('Kernels added: 2')).toBeVisible()
+  await expect(row(page, 'Particle push', 'H100')).toBeVisible()
+  await expect(page.locator('svg .measured')).toHaveCount(1)
+  const schema = await page.request.get('./kernels.schema.json')
+  expect(schema.ok()).toBe(true)
+})
+
+test('the sweeps say where each chip turns compute bound', async ({ page }) => {
+  await page.goto('./')
+  const explore = page.getByRole('region', { name: 'When does a kernel turn compute bound?' })
+  await expect(explore).toContainText('H100 balances at 295 FLOP/byte for FP16. This kernel turns compute bound from batch 296.')
+  await expect(explore).toContainText('H100 balances at 20 FLOP/byte for FP32. This kernel turns compute bound once the cache holds 25.6 kB.')
+  await explore.getByRole('slider', { name: /Cache size/ }).fill('10')
+  await expect(explore).toContainText('OI 8 FLOP/byte')
+  await expect(page).toHaveURL(/x=10,5/)
+  await explore.getByRole('button', { name: 'Add this point to the chart' }).first().click()
+  await expect(reading(page)).toContainText('Memory bound on H100')
+  await expect(reading(page)).toContainText('leading-order lower bound')
+})
+
+test('compares two chips and shares the comparison', async ({ page }) => {
+  await page.goto('./')
+  await page.getByRole('button', { name: 'Compare two chips' }).click()
+  await page.getByLabel('Second chip').selectOption('l40s')
+  const line = (name: string) => page.getByRole('row').filter({ has: page.getByRole('rowheader', { name, exact: true }) })
+  await expect(line('Bandwidth')).toContainText('864 GB/s')
+  await expect(line('FP64 vector').first()).toContainText('not on record')
+  await expect(line('SAXPY, FP32')).toContainText('558.33 GFLOP/s')
+  await expect(page).toHaveURL(/v=h100-sxm,l40s/)
+  await page.reload()
+  await expect(line('Bandwidth')).toContainText('864 GB/s')
+  const { violations } = await new AxeBuilder({ page }).analyze()
+  expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual([])
+  await page.getByRole('button', { name: 'Back to the chart' }).click()
+  await expect(page.locator('svg g.point')).toHaveCount(9)
+})
+
 test('empty states tell the user what to do', async ({ page }) => {
   await page.goto('./?c=&k=')
   await expect(page.getByText('Pick a chip above to draw its roofline.')).toBeVisible()
   await expect(page.getByText('No kernels yet.')).toBeVisible()
   await page.getByRole('checkbox', { name: 'H100' }).check()
-  await expect(page.locator('svg path.roof')).toHaveCount(1)
+  await expect(page.locator('.chart:not(.sweep) svg path.roof')).toHaveCount(1)
 })
 
 for (const colorScheme of ['light', 'dark'] as const) {

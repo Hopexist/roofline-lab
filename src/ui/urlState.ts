@@ -4,7 +4,8 @@ import { CHIPS } from '../data/chips.ts'
 import { STARTER_CHIPS, STARTER_KERNELS } from '../data/presets.ts'
 
 // Query string: c = chips, k = one per kernel (kind~precision~key:value,...~measuredMs@chip~name),
-// w = what-if factors (flops,bytes,bandwidth,peak), s = selected point (kernel index~chip).
+// w = what-if factors (flops,bytes,bandwidth,peak), s = selected point (kernel index~chip),
+// x = the two sweeps as powers of two (cache elements,batch), v = the two chips on the comparison page.
 
 /** The guided example may add one more, so links accept one above what the form allows. */
 export const MAX_KERNELS = 20
@@ -14,6 +15,9 @@ export interface ViewState {
   kernels: KernelSpec[]
   whatIf: WhatIf
   selected: { kernel: number; chip: string } | null
+  explore: { cache: number; batch: number }
+  /** The two chips being compared, or null on the chart page. */
+  compare: [string, string] | null
 }
 
 export const STARTER: ViewState = {
@@ -21,6 +25,8 @@ export const STARTER: ViewState = {
   kernels: STARTER_KERNELS,
   whatIf: NO_CHANGE,
   selected: { kernel: 0, chip: STARTER_CHIPS[0]! },
+  explore: { cache: 20, batch: 5 },
+  compare: null,
 }
 
 export const encodeKernel = (k: KernelSpec) =>
@@ -60,13 +66,15 @@ export function encodeState(state: ViewState): string {
   const w = state.whatIf
   if (isChanged(w)) q.set('w', [w.flops, w.bytes, w.bandwidth, w.peak].join(','))
   if (state.selected) q.set('s', `${state.selected.kernel}~${state.selected.chip}`)
+  const { cache, batch } = state.explore
+  if (cache !== STARTER.explore.cache || batch !== STARTER.explore.batch) q.set('x', `${cache},${batch}`)
+  if (state.compare) q.set('v', state.compare.join(','))
   return `?${q.toString().replaceAll('%7E', '~').replaceAll('%3A', ':').replaceAll('%2C', ',')}`
 }
 
 /** Anything unreadable is skipped and reported, so a damaged link still opens. */
 export function decodeState(search: string): { state: ViewState; problems: string[] } {
   const q = new URLSearchParams(search)
-  if (!q.has('c') && !q.has('k')) return { state: STARTER, problems: [] }
   const problems: string[] = []
 
   let chips = STARTER.chips
@@ -101,6 +109,22 @@ export function decodeState(search: string): { state: ViewState; problems: strin
 
   const [index = '', chip = ''] = (q.get('s') ?? '').split('~')
   const kernel = Number(index)
-  const selected = index !== '' && kernels[kernel] && chips.includes(chip) ? { kernel, chip } : null
-  return { state: { chips, kernels, whatIf, selected }, problems }
+  const untouched = !q.has('c') && !q.has('k') && !q.has('s')
+  const chosen = index !== '' && kernels[kernel] && chips.includes(chip) ? { kernel, chip } : null
+  const selected = untouched ? STARTER.selected : chosen
+
+  let explore = STARTER.explore
+  if (q.has('x')) {
+    const [cache = NaN, batch = NaN] = q.get('x')!.split(',').map(Number)
+    if (cache >= 6 && cache <= 26 && batch >= 0 && batch <= 10) explore = { cache, batch }
+    else problems.push('Ignored the sweep settings: they are out of range.')
+  }
+
+  let compare: ViewState['compare'] = null
+  if (q.has('v')) {
+    const [a = '', b = ''] = q.get('v')!.split(',')
+    if ([a, b].every((id) => CHIPS.some((c) => c.id === id))) compare = [a, b]
+    else problems.push('Ignored the comparison: it names a chip that is not in this version.')
+  }
+  return { state: { chips, kernels, whatIf, selected, explore, compare }, problems }
 }

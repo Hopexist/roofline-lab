@@ -22,7 +22,7 @@ const textWidth = (s: string) => s.length * 7.2
 const shorten = (s: string, max: number) => (s.length > max ? `${s.slice(0, max - 1)}…` : s)
 const range = (lo: number, hi: number) => Array.from({ length: hi - lo + 1 }, (_, i) => lo + i)
 
-function useWidth() {
+export function useWidth() {
   const ref = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(0)
   useLayoutEffect(() => {

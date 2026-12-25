@@ -653,7 +653,84 @@ table small {
   padding-top: 40px;
 }
 
+/* Sweeps */
+.explore {
+  padding-top: 40px;
+}
+.explore > p {
+  max-width: 75ch;
+}
+.explore .sweeps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
+  margin-top: 16px;
+  border: 0;
+  min-width: 0;
+}
+.explore article {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  min-width: 0;
+}
+.explore article > button {
+  justify-self: start;
+}
+.explore ul {
+  padding-left: 18px;
+}
+.explore label {
+  font-size: 16px;
+}
+.explore input {
+  display: block;
+  width: 100%;
+  margin: 6px 0 0;
+}
+.sweep {
+  min-height: 270px;
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+}
+.sweep .oi {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+.sweep .cross {
+  fill: var(--sheet);
+  stroke-width: 2.5;
+}
+.sweep .here {
+  fill: var(--ink);
+  stroke: var(--sheet);
+  stroke-width: 2;
+}
+
+/* Comparison */
+.compare {
+  max-width: 900px;
+}
+.compare .pair {
+  margin: 14px 0;
+}
+.compare > p {
+  margin-top: 12px;
+  color: var(--ink-2);
+}
+.compare tbody th {
+  font-weight: 400;
+}
+.compare .group th {
+  padding-top: 14px;
+  font-weight: 650;
+}
+
 @media (max-width: 1080px) {
+  .explore .sweeps {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .bench,
   .desk {
     grid-template-columns: minmax(0, 1fr);

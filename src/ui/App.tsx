@@ -3,12 +3,14 @@ import { sentence } from '../core/format.ts'
 import { isChanged, NO_CHANGE, type WhatIf } from '../core/roofline.ts'
 import { CHIPS } from '../data/chips.ts'
 import { Chart } from './Chart.tsx'
+import { Compare } from './Compare.tsx'
+import { Explore } from './Explore.tsx'
 import { exportCsv, exportSvg } from './export.ts'
 import { KernelPanel } from './KernelPanel.tsx'
 import { buildResults, buildRoofs, chipColor, resultKey, type Result } from './model.ts'
 import { ChipSources, Guide, ResultsTable, WhatIfPanel } from './Panels.tsx'
 import { Readout } from './Readout.tsx'
-import { decodeState, encodeKernel, encodeState, STARTER, type ViewState } from './urlState.ts'
+import { decodeState, encodeKernel, encodeState, MAX_KERNELS, STARTER, type ViewState } from './urlState.ts'
 
 export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   override state = { failed: false }
@@ -97,6 +99,11 @@ export function App() {
     setTimeout(() => setCopied(''), 2500)
   }
 
+  function showChart() {
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+    chart.current?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' })
+  }
+
   function tryWhatIf(next: WhatIf) {
     setHover(null)
     // Keep the user's view; add the SAXPY and chip that the guide talks about only if they are missing.
@@ -104,14 +111,14 @@ export function App() {
       const [saxpy, chip] = [STARTER.kernels[0]!, STARTER.chips[0]!]
       const at = s.kernels.findIndex((k) => encodeKernel({ ...k, name: undefined, measured: undefined }) === encodeKernel(saxpy))
       return {
+        ...s,
         chips: s.chips.includes(chip) ? s.chips : [chip, ...s.chips],
         kernels: at === -1 ? [...s.kernels, saxpy] : s.kernels,
         whatIf: next,
         selected: { kernel: at === -1 ? s.kernels.length : at, chip },
       }
     })
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches
-    chart.current?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' })
+    showChart()
   }
 
   return (
@@ -120,6 +127,9 @@ export function App() {
         <h1>roofline-lab</h1>
         <p>Where a GPU kernel lands on each chip, and what limits it.</p>
         <nav aria-label="Page">
+          <button type="button" onClick={() => patch({ compare: state.compare ? null : ['h100-sxm', 'mi300x'] })}>
+            {state.compare ? 'Back to the chart' : 'Compare two chips'}
+          </button>
           <button type="button" onClick={share}>
             {copied || 'Copy link'}
           </button>
@@ -145,97 +155,114 @@ export function App() {
           </div>
         )}
 
-        <section className="bench" aria-label="Roofline" ref={chart}>
-          <div className="stage">
-            <div className="stage-bar">
-              <fieldset>
-                <legend className="sr">Chips on the chart</legend>
-                {CHIPS.map((c) => (
-                  <label key={c.id} className="chip" title={`${c.name}, ${c.variant}`}>
-                    <input
-                      type="checkbox"
-                      checked={chips.includes(c.id)}
-                      onChange={(e) => {
-                        const next = CHIPS.map((x) => x.id).filter((id) => (id === c.id ? e.target.checked : chips.includes(id)))
-                        patch({ chips: next, selected: selected && next.includes(selected.chip) ? selected : null })
-                      }}
-                    />
-                    <i className="swatch" style={{ background: chipColor(c.id) }} />
-                    {c.shortName}
-                  </label>
-                ))}
-              </fieldset>
-              <span className="actions">
-                <button type="button" onClick={() => svg.current && exportSvg(svg.current)} disabled={!roofs.length}>
-                  Save SVG
-                </button>
-                <button type="button" onClick={() => exportCsv(results)} disabled={!results.length}>
-                  Save CSV
-                </button>
-              </span>
-            </div>
-            {roofs.length ? (
-              <Chart
-                svgRef={svg}
-                results={results}
-                baseline={baseline}
-                roofs={roofs}
-                baseRoofs={baseRoofs}
-                active={active}
-                onHover={setHover}
-                onSelect={select}
+        {state.compare ? (
+          <Compare pair={state.compare} kernels={kernels} onPair={(compare) => patch({ compare })} />
+        ) : (
+          <>
+            <section className="bench" aria-label="Roofline" ref={chart}>
+              <div className="stage">
+                <div className="stage-bar">
+                  <fieldset>
+                    <legend className="sr">Chips on the chart</legend>
+                    {CHIPS.map((c) => (
+                      <label key={c.id} className="chip" title={`${c.name}, ${c.variant}`}>
+                        <input
+                          type="checkbox"
+                          checked={chips.includes(c.id)}
+                          onChange={(e) => {
+                            const next = CHIPS.map((x) => x.id).filter((id) => (id === c.id ? e.target.checked : chips.includes(id)))
+                            patch({ chips: next, selected: selected && next.includes(selected.chip) ? selected : null })
+                          }}
+                        />
+                        <i className="swatch" style={{ background: chipColor(c.id) }} />
+                        {c.shortName}
+                      </label>
+                    ))}
+                  </fieldset>
+                  <span className="actions">
+                    <button type="button" onClick={() => svg.current && exportSvg(svg.current)} disabled={!roofs.length}>
+                      Save SVG
+                    </button>
+                    <button type="button" onClick={() => exportCsv(results)} disabled={!results.length}>
+                      Save CSV
+                    </button>
+                  </span>
+                </div>
+                {roofs.length ? (
+                  <Chart
+                    svgRef={svg}
+                    results={results}
+                    baseline={baseline}
+                    roofs={roofs}
+                    baseRoofs={baseRoofs}
+                    active={active}
+                    onHover={setHover}
+                    onSelect={select}
+                  />
+                ) : (
+                  <p className="empty">
+                    {chips.length ? 'None of the chosen chips has a ceiling on record for these kernels. Pick another precision or chip.' : 'Pick a chip above to draw its roofline.'}
+                  </p>
+                )}
+                {unplotted.length > 0 && (
+                  <ul className="unplotted">
+                    {[...new Set(unplotted.map((r) => `${r.name}: ${sentence(r.analysis, r.chip.shortName)}`))].map((line) => (
+                      <li key={line}>{line}</li>
+                    ))}
+                  </ul>
+                )}
+                <WhatIfPanel value={whatIf} onChange={(w) => patch({ whatIf: w })} />
+              </div>
+              <aside aria-label="Reading">
+                {active ? (
+                  <>
+                    <h2>
+                      {active.name} on {active.chip.shortName}
+                    </h2>
+                    <Readout result={active} changed={changed} />
+                  </>
+                ) : (
+                  <>
+                    <h2>No point selected</h2>
+                    <p>Choose a point on the chart, or a row in the table, to see its arithmetic and sources.</p>
+                  </>
+                )}
+              </aside>
+            </section>
+
+            <Guide onTry={tryWhatIf} />
+
+            <div className="desk">
+              <KernelPanel
+                kernels={kernels}
+                onChange={(next, index) => {
+                  const chip = selected?.chip ?? chips[0]
+                  patch({ kernels: next, selected: index !== undefined && chip ? { kernel: index, chip } : null })
+                }}
               />
-            ) : (
-              <p className="empty">
-                {chips.length ? 'None of the chosen chips has a ceiling on record for these kernels. Pick another precision or chip.' : 'Pick a chip above to draw its roofline.'}
-              </p>
-            )}
-            {unplotted.length > 0 && (
-              <ul className="unplotted">
-                {[...new Set(unplotted.map((r) => `${r.name}: ${sentence(r.analysis, r.chip.shortName)}`))].map((line) => (
-                  <li key={line}>{line}</li>
-                ))}
-              </ul>
-            )}
-            <WhatIfPanel value={whatIf} onChange={(w) => patch({ whatIf: w })} />
-          </div>
-          <aside aria-label="Reading">
-            {active ? (
-              <>
-                <h2>
-                  {active.name} on {active.chip.shortName}
-                </h2>
-                <Readout result={active} changed={changed} />
-              </>
-            ) : (
-              <>
-                <h2>No point selected</h2>
-                <p>Choose a point on the chart, or a row in the table, to see its arithmetic and sources.</p>
-              </>
-            )}
-          </aside>
-        </section>
+              <section aria-labelledby="results">
+                <h2 id="results">Results</h2>
+                {results.length ? (
+                  <ResultsTable key={kernels.length} results={results} selected={selectedKey} changed={changed} onSelect={select} />
+                ) : (
+                  <p>Results appear here once there is a kernel and a chip.</p>
+                )}
+                <ChipSources />
+              </section>
+            </div>
 
-        <Guide onTry={tryWhatIf} />
-
-        <div className="desk">
-          <KernelPanel
-            kernels={kernels}
-            onChange={(next, index) => {
-              const chip = selected?.chip ?? chips[0]
-              patch({ kernels: next, selected: index !== undefined && chip ? { kernel: index, chip } : null })
-            }}
-          />
-          <section aria-labelledby="results">
-            <h2 id="results">Results</h2>
-            {results.length ? (
-              <ResultsTable key={kernels.length} results={results} selected={selectedKey} changed={changed} onSelect={select} />
-            ) : (
-              <p>Results appear here once there is a kernel and a chip.</p>
-            )}
-            <ChipSources />
-          </section>
-        </div>
+            <Explore
+              view={state}
+              full={kernels.length >= MAX_KERNELS}
+              onChange={(explore) => patch({ explore })}
+              onAdd={(kernel) => {
+                const chip = selected?.chip ?? chips[0]
+                patch({ kernels: [...kernels, kernel], selected: chip ? { kernel: kernels.length, chip } : null })
+                showChart()
+              }}
+            />
+          </>
+        )}
       </main>
       <footer>
         <p>

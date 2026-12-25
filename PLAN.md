@@ -77,16 +77,17 @@ Run `frontend-design` first and write the direction in `docs/DECISIONS.md`. It s
 
 ## Phase 6: Backlog, in this order
 
-1. Finite-cache GEMM option, with a slider that shows OI falling as cache shrinks
-2. LLM view: decode OI against batch size, marking where each chip turns compute bound
-3. Extra memory-level roofs (L2/LLC) where a vendor publishes bandwidth
-4. Kernel spec import as JSON with a published schema
-5. Side-by-side chip comparison page
+1. [x] Finite-cache GEMM option, with a slider that shows OI falling as cache shrinks
+2. [x] LLM view: decode OI against batch size, marking where each chip turns compute bound
+3. Skipped: extra memory-level roofs (L2/LLC) where a vendor publishes bandwidth. No vendor page that could be opened gives one, see `docs/DECISIONS.md`
+4. [x] Kernel spec import as JSON with a published schema
+5. [x] Side-by-side chip comparison page
 
 ## Status log
 
 Newest first: time, phase, what landed, what is next.
 
+- 2026-12-25 01:25, phase 6: cache and batch sweeps, JSON import with schema, chip comparison. Cache roofs skipped for lack of a source. Next: nothing planned.
 - 2026-12-25 01:20, phase 5: review and fixes, all chip sources reopened and matched, MODEL.md, README, live site checked. Next: phase 6 backlog.
 - 2026-12-25 01:15, phases 3 and 4: chart, kernel form, results table, what-if, URL state, CSV and SVG, both themes, accessibility scan. Next: docs, review, live check.
 - 2026-12-25 01:02, phases 1 and 2: core model, golden and property tests, five sourced chips, CLI. Next: the app.
