@@ -90,6 +90,12 @@ describe('measured time', () => {
     expect(point(chip, { ...makeWork(100, 100), measuredTimeMs: 5000 }).efficiency).toBe(2)
     expect(() => analyze(chip, { ...makeWork(1, 1), measuredTimeMs: 0 })).toThrow(/greater than zero/)
   })
+  it('counts only on the chip it was measured on', () => {
+    const spec = { kind: 'saxpy', precision: 'fp32', params: {}, measured: { timeMs: 1, chip: 'h100-sxm' } } as const
+    expect(kernelWork(spec, 'h100-sxm').measuredTimeMs).toBe(1)
+    expect(kernelWork(spec, 'mi300x').measuredTimeMs).toBeUndefined()
+    expect(() => kernelWork({ ...spec, measured: { timeMs: -1, chip: 'h100-sxm' } })).toThrow(/negative/)
+  })
   it('is dropped under a what-if change', () => {
     const work = { ...makeWork(1, 1), measuredTimeMs: 1 }
     expect(scaleWork(work, NO_CHANGE).measuredTimeMs).toBe(1)

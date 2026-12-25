@@ -10,6 +10,7 @@ One line each: choice, then reason. Newest last.
 - `gemm --n 4096` means a 4096 cube: sizes left out copy an earlier size. Matches the CLI example in the brief.
 - A custom kernel has a "runs on matrix units" switch, off by default, because only the user knows which ceiling applies.
 - What-if changes drop a measured time: it belongs to the real run, not the hypothetical one.
+- A measured time is tied to the one chip it was run on. Applying it to every chip would invent efficiencies nobody measured.
 - NVIDIA H100 and H200 pages print TF32, FP16 and BF16 only "with sparsity", so dense is stored as half the printed figure and `note` says so.
 - L40S FP16 is stored as the printed dense 362.05 TFLOP/s, although half of the sparse 733 would be 366.5.
 - MI300X numbers come from AMD's ROCm documentation: AMD's product pages and datasheets timed out in every attempt on 2026-12-25.

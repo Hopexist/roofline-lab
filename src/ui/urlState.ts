@@ -3,7 +3,7 @@ import { InputError, NO_CHANGE, isChanged, type WhatIf } from '../core/roofline.
 import { CHIPS } from '../data/chips.ts'
 import { STARTER_CHIPS, STARTER_KERNELS } from '../data/presets.ts'
 
-// Query string: c = chips, k = one per kernel (kind~precision~key:value,...~measuredMs~name),
+// Query string: c = chips, k = one per kernel (kind~precision~key:value,...~measuredMs@chip~name),
 // w = what-if factors (flops,bytes,bandwidth,peak), s = selected point (kernel index~chip).
 
 export const MAX_KERNELS = 20
@@ -27,7 +27,7 @@ const encodeKernel = (k: KernelSpec) =>
     k.kind,
     k.precision,
     Object.entries(k.params).map(([key, value]) => `${key}:${value}`).join(','),
-    k.measuredTimeMs ?? '',
+    k.measured ? `${k.measured.timeMs}@${k.measured.chip}` : '',
     k.name ?? '',
   ].join('~')
 
@@ -40,7 +40,11 @@ function decodeKernel(text: string): KernelSpec {
     const [key = '', value = ''] = pair.split(':')
     spec.params[key] = value === '' ? NaN : Number(value)
   }
-  if (measured) spec.measuredTimeMs = Number(measured)
+  if (measured) {
+    const [timeMs = '', chip = ''] = measured.split('@')
+    if (!CHIPS.some((c) => c.id === chip)) throw new InputError(`its time was measured on an unknown chip "${chip}"`)
+    spec.measured = { timeMs: Number(timeMs), chip }
+  }
   // A name may itself contain the separator.
   if (name.join('~')) spec.name = name.join('~')
   kernelWork(spec)

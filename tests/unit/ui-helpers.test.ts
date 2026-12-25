@@ -5,15 +5,15 @@ import { decodeState, encodeState, STARTER, type ViewState } from '../../src/ui/
 
 describe('CSV import', () => {
   it('reads the example it offers', () => {
-    const { kernels, errors } = parseKernelCsv(CSV_EXAMPLE)
+    const { kernels, errors } = parseKernelCsv(CSV_EXAMPLE, ['h100-sxm'])
     expect(errors).toEqual([])
     expect(kernels).toHaveLength(2)
-    expect(kernels[0]).toMatchObject({ name: 'Particle push', params: { flops: 4.2e11, matrix: 0 }, measuredTimeMs: 41 })
-    expect(kernels[1]!.measuredTimeMs).toBeUndefined()
+    expect(kernels[0]).toMatchObject({ name: 'Particle push', params: { flops: 4.2e11, matrix: 0 }, measured: { timeMs: 41, chip: 'h100-sxm' } })
+    expect(kernels[1]!.measured).toBeUndefined()
   })
   it('keeps good rows and reports bad ones by line', () => {
     const text = 'name,flops,bytes,precision\r\n"a, ""b""",1,2,FP32\r\n\r\nbad,-1,2,fp32\r\nbad,1,,fp32\r\nbad,1,2,int8\r\n'
-    const { kernels, errors } = parseKernelCsv(text)
+    const { kernels, errors } = parseKernelCsv(text, [])
     expect(kernels.map((k) => k.name)).toEqual(['a, "b"'])
     expect(errors.map((e) => e.line)).toEqual([4, 5, 6])
     expect(errors[0]!.message).toMatch(/negative/)
@@ -25,7 +25,13 @@ describe('CSV import', () => {
     ['name,flops,bytes,precision', /no kernels/],
     ['name,flops,bytes,precision\n"a,1,2,fp32', /never closed/],
   ])('rejects the whole file %o', (text, message) => {
-    expect(() => parseKernelCsv(text)).toThrow(message)
+    expect(() => parseKernelCsv(text, [])).toThrow(message)
+  })
+  it('needs a known chip for a measured time', () => {
+    const text = 'name,flops,bytes,precision,measured_ms,measured_on\na,1,1,fp32,5,\nb,1,1,fp32,5,h100-sxm'
+    const { kernels, errors } = parseKernelCsv(text, ['h100-sxm'])
+    expect(kernels.map((k) => k.name)).toEqual(['b'])
+    expect(errors[0]!.message).toMatch(/measured_on must name the chip/)
   })
   it('escapes cells and makes formulas inert', () => {
     expect(csvCell('a,"b"')).toBe('"a,""b"""')
@@ -39,7 +45,7 @@ describe('URL state', () => {
     const state: ViewState = {
       chips: ['h100-sxm', 'l40s'],
       kernels: [
-        { kind: 'gemm', precision: 'fp16', params: { n: 512, k: 64 }, measuredTimeMs: 1.5, name: 'a~b & c=d,é+' },
+        { kind: 'gemm', precision: 'fp16', params: { n: 512, k: 64 }, measured: { timeMs: 1.5, chip: 'l40s' }, name: 'a~b & c=d,é+' },
         { kind: 'custom', precision: 'fp64', params: { flops: 1e12, bytes: 0, matrix: 1 } },
       ],
       whatIf: { flops: 1, bytes: 0.5, bandwidth: 2, peak: 1 },

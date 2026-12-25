@@ -25,6 +25,7 @@ describe('CLI', () => {
     [['--kernel', 'saxpy', '--n', 'abc'], /must be a number/],
     [['--kernel', 'saxpy', '--chip', 'x'], /Unknown chip/],
     [['--kernel', 'saxpy', '--bogus', '1'], /Unknown option/],
+    [['--kernel', 'saxpy', '--measured-ms', '1'], /exactly one --chip/],
   ])('explains bad input %o', (args, message) => {
     const { stderr, status } = cli(...args)
     expect(status).toBe(1)

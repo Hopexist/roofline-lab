@@ -41,7 +41,6 @@ function main() {
   const toNumber = (s: string) => (s.trim() === '' ? NaN : Number(s))
   const spec: KernelSpec = { kind, precision, params: {} }
   for (const key of paramKeys) if (text[key] !== undefined) spec.params[key] = toNumber(text[key])
-  if (text['measured-ms'] !== undefined) spec.measuredTimeMs = toNumber(text['measured-ms'])
 
   const ids = values.chip as string[] | undefined
   const chips = ids
@@ -52,8 +51,12 @@ function main() {
       })
     : CHIPS
 
+  if (text['measured-ms'] !== undefined) {
+    if (chips.length !== 1) throw new InputError('--measured-ms needs exactly one --chip: the chip it was measured on.')
+    spec.measured = { timeMs: toNumber(text['measured-ms']), chip: chips[0]!.id }
+  }
   const work = kernelWork(spec)
-  const results = chips.map((chip) => ({ chip, analysis: analyze(chip, work) }))
+  const results = chips.map((chip) => ({ chip, analysis: analyze(chip, kernelWork(spec, chip.id)) }))
 
   if (values.json) {
     // JSON has no Infinity, so an infinite OI (zero bytes) is written as the string "Infinity".

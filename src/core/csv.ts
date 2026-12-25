@@ -1,11 +1,11 @@
 import { isPrecision, kernelWork, type KernelSpec } from './kernels.ts'
 import { InputError, PRECISIONS } from './roofline.ts'
 
-export const CSV_COLUMNS = ['name', 'flops', 'bytes', 'precision', 'unit', 'measured_ms'] as const
+export const CSV_COLUMNS = ['name', 'flops', 'bytes', 'precision', 'unit', 'measured_ms', 'measured_on'] as const
 const REQUIRED = ['name', 'flops', 'bytes', 'precision'] as const
-export const CSV_EXAMPLE = `name,flops,bytes,precision,unit,measured_ms
-Particle push,4.2e11,9.6e10,fp32,vector,41
-Attention block,8e12,3e10,fp16,matrix,`
+export const CSV_EXAMPLE = `name,flops,bytes,precision,unit,measured_ms,measured_on
+Particle push,4.2e11,9.6e10,fp32,vector,41,h100-sxm
+Attention block,8e12,3e10,fp16,matrix,,`
 
 export interface CsvResult {
   kernels: KernelSpec[]
@@ -52,7 +52,7 @@ function splitRows(text: string): { line: number; cells: string[] }[] {
 }
 
 /** Good rows are returned even when others fail, so one typo does not lose the file. */
-export function parseKernelCsv(text: string): CsvResult {
+export function parseKernelCsv(text: string, chipIds: string[]): CsvResult {
   const [head, ...body] = splitRows(text)
   if (!head) throw new InputError('The file is empty.')
   const header = head.cells.map((c) => c.toLowerCase())
@@ -77,7 +77,11 @@ export function parseKernelCsv(text: string): CsvResult {
         precision,
         params: { flops: number('flops'), bytes: number('bytes'), matrix: unit === 'matrix' ? 1 : 0 },
       }
-      if (get('measured_ms') !== '') spec.measuredTimeMs = number('measured_ms')
+      if (get('measured_ms') !== '') {
+        const chip = get('measured_on').toLowerCase()
+        if (!chipIds.includes(chip)) throw new InputError(`measured_on must name the chip: ${chipIds.join(', ')}.`)
+        spec.measured = { timeMs: number('measured_ms'), chip }
+      }
       kernelWork(spec)
       kernels.push(spec)
     } catch (error) {

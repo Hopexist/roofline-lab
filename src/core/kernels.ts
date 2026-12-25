@@ -188,7 +188,8 @@ export interface KernelSpec {
   precision: Precision
   params: Values
   name?: string
-  measuredTimeMs?: number
+  /** A time belongs to the one chip it was measured on, so the two are always given together. */
+  measured?: { timeMs: number; chip: string }
 }
 export interface KernelWork extends Work {
   assumptions: string[]
@@ -212,7 +213,8 @@ export function resolveParams(kind: KernelKind, given: Values): Values {
   return values
 }
 
-export function kernelWork(spec: KernelSpec): KernelWork {
+/** The work of a kernel. Pass the chip id to include a time measured on that chip. */
+export function kernelWork(spec: KernelSpec, chipId?: string): KernelWork {
   const def = KERNELS[spec.kind]
   const values = resolveParams(spec.kind, spec.params)
   const work: KernelWork = {
@@ -223,7 +225,12 @@ export function kernelWork(spec: KernelSpec): KernelWork {
   requireNumber(work.flops, 'FLOPs')
   requireNumber(work.bytes, 'Bytes')
   if (work.flops === 0 && work.bytes === 0) throw new InputError('FLOPs and bytes are both zero, so there is nothing to analyze.')
-  if (spec.measuredTimeMs !== undefined) work.measuredTimeMs = requireNumber(spec.measuredTimeMs, 'Measured time', true)
+  if (spec.measured) {
+    const time = requireNumber(spec.measured.timeMs, 'Measured time', true)
+    if (work.flops === 0) throw new InputError('A measured time needs FLOPs above zero to give a rate.')
+    if (!spec.measured.chip) throw new InputError('A measured time needs the chip it was measured on.')
+    if (spec.measured.chip === chipId) work.measuredTimeMs = time
+  }
   return work
 }
 

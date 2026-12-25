@@ -3,6 +3,7 @@ import { CSV_EXAMPLE, parseKernelCsv, type CsvResult } from '../core/csv.ts'
 import { precisionLabel } from '../core/format.ts'
 import { KERNEL_KINDS, KERNELS, kernelNames, kernelWork, resolveParams, type KernelKind, type KernelSpec } from '../core/kernels.ts'
 import { InputError, PRECISIONS, type Precision } from '../core/roofline.ts'
+import { CHIPS } from '../data/chips.ts'
 import { MAX_KERNELS } from './urlState.ts'
 
 interface Draft {
@@ -10,15 +11,17 @@ interface Draft {
   precision: Precision
   name: string
   measured: string
+  measuredOn: string
   values: Record<string, string>
 }
 
-const newDraft = (kind: KernelKind): Draft => ({ kind, precision: KERNELS[kind].defaultPrecision, name: '', measured: '', values: {} })
+const newDraft = (kind: KernelKind): Draft => ({ kind, precision: KERNELS[kind].defaultPrecision, name: '', measured: '', measuredOn: CHIPS[0]!.id, values: {} })
 const toDraft = (spec: KernelSpec): Draft => ({
   kind: spec.kind,
   precision: spec.precision,
   name: spec.name ?? '',
-  measured: spec.measuredTimeMs === undefined ? '' : String(spec.measuredTimeMs),
+  measured: spec.measured ? String(spec.measured.timeMs) : '',
+  measuredOn: spec.measured?.chip ?? CHIPS[0]!.id,
   values: Object.fromEntries(Object.entries(spec.params).map(([k, v]) => [k, String(v)])),
 })
 
@@ -27,7 +30,7 @@ function toSpec(draft: Draft): KernelSpec {
   const spec: KernelSpec = { kind: draft.kind, precision: draft.precision, params: {} }
   for (const [key, text] of Object.entries(draft.values)) if (text.trim()) spec.params[key] = Number(text.replaceAll(',', ''))
   if (draft.name.trim()) spec.name = draft.name.trim()
-  if (draft.measured.trim()) spec.measuredTimeMs = Number(draft.measured)
+  if (draft.measured.trim()) spec.measured = { timeMs: Number(draft.measured), chip: draft.measuredOn }
   kernelWork(spec)
   return spec
 }
@@ -86,7 +89,7 @@ export function KernelPanel({ kernels, onChange }: Props) {
 
   async function importFile(file: File) {
     try {
-      const result = parseKernelCsv(await file.text())
+      const result = parseKernelCsv(await file.text(), CHIPS.map((c) => c.id))
       const room = MAX_KERNELS - kernels.length
       const kept = result.kernels.slice(0, room)
       const errors = [...result.errors]
@@ -191,6 +194,18 @@ export function KernelPanel({ kernels, onChange }: Props) {
             Measured time in ms (optional)
             <input inputMode="decimal" autoComplete="off" value={draft.measured} onChange={(e) => setDraft({ ...draft, measured: e.target.value })} />
           </label>
+          {draft.measured.trim() && (
+            <label>
+              Measured on
+              <select value={draft.measuredOn} onChange={(e) => setDraft({ ...draft, measuredOn: e.target.value })}>
+                {CHIPS.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.shortName}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <label>
             Name (optional)
             <input autoComplete="off" maxLength={60} value={draft.name} placeholder={def.label} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
@@ -216,7 +231,7 @@ export function KernelPanel({ kernels, onChange }: Props) {
 
       <details className="csv">
         <summary>Import kernels from CSV</summary>
-        <p>One kernel per row. unit and measured_ms may be left out.</p>
+        <p>One kernel per row. unit, measured_ms and measured_on may be left out.</p>
         <pre tabIndex={0}>{CSV_EXAMPLE}</pre>
         <label>
           CSV file

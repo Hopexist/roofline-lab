@@ -48,6 +48,8 @@ test('adds a custom kernel with a measured time, then edits and removes it', asy
   await f.getByLabel('Name').fill('My kernel')
   await page.getByRole('button', { name: 'Add kernel' }).click()
   await expect(reading(page)).toContainText('50% of attainable')
+  // The time was measured on the H100, so it says nothing about the A100.
+  await expect(page.locator('svg .measured')).toHaveCount(1)
 
   await page.getByRole('button', { name: 'Edit My kernel' }).click()
   await f.getByLabel('Measured time').fill('0.1')
@@ -172,7 +174,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     test(`no serious accessibility issues, ${colorScheme} at ${width}px`, async ({ page }) => {
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
       await page.setViewportSize({ width, height: 900 })
-      await page.goto('./?c=h100-sxm,mi300x&k=saxpy~fp32~~5&k=gemm~fp16&k=saxpy~fp16&k=bad&w=1,2,1,1&s=0~h100-sxm')
+      await page.goto('./?c=h100-sxm,mi300x&k=saxpy~fp32~~5@h100-sxm&k=gemm~fp16&k=saxpy~fp16&k=bad&w=1,2,1,1&s=0~h100-sxm')
       await page.getByRole('button', { name: 'Show working for GEMM on H100' }).click()
       for (const summary of await page.locator('summary').all()) await summary.click()
       await page.getByLabel('Vector length n').fill('-1')

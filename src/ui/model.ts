@@ -18,8 +18,10 @@ export function buildResults(chipIds: string[], kernels: KernelSpec[], whatIf: W
   const names = kernelNames(kernels)
   const chips = CHIPS.filter((c) => chipIds.includes(c.id)).map((c) => scaleChip(c, whatIf))
   return kernels.flatMap((spec, kernel) => {
-    const work = scaleWork(kernelWork(spec), whatIf)
-    return chips.map((chip) => ({ kernel, name: names[kernel]!, spec, work, chip, analysis: analyze(chip, work) }))
+    return chips.map((chip) => {
+      const work = scaleWork(kernelWork(spec, chip.id), whatIf)
+      return { kernel, name: names[kernel]!, spec, work, chip, analysis: analyze(chip, work) }
+    })
   })
 }
 

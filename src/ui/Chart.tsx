@@ -74,7 +74,7 @@ function Plot({ svgRef, results, baseline, roofs, baseRoofs, active, onHover, on
   const px = (oi: number) => (oi === Infinity ? x1 : x(oi))
 
   const cursors = [...new Map(plotted.map((r) => [r.kernel, { kernel: r.kernel, name: r.name, oi: r.analysis.oi }])).values()]
-  const flagText = cursors.map((c) => shorten(c.name, narrow ? 15 : 28))
+  const flagText = cursors.map((c) => shorten(c.name, narrow ? 15 : 28) + (c.oi === Infinity ? ' (∞)' : ''))
   const flags = placeFlags(cursors.map((c, i) => ({ x: px(c.oi), width: textWidth(flagText[i]!) })), width)
   const rows = Math.max(0, ...flags.map((f) => f.row)) + 1
 
@@ -157,7 +157,6 @@ function Plot({ svgRef, results, baseline, roofs, baseRoofs, active, onHover, on
             <line x1={cx} x2={cx} y1={y0} y2={fy - 9} />
             <text x={flag.side === 'right' ? cx + 6 : cx - 6} y={fy} textAnchor={flag.side === 'right' ? 'start' : 'end'}>
               {flagText[i]}
-              {c.oi === Infinity && !narrow ? ' (OI ∞)' : ''}
             </text>
           </g>
         )
