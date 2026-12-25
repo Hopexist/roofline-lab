@@ -670,6 +670,8 @@ table small {
 }
 .explore article {
   display: grid;
+  /* Without this the column grows to the SVG's old width and never shrinks. */
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 10px;
   min-width: 0;

@@ -242,3 +242,13 @@ for (const colorScheme of ['light', 'dark'] as const) {
     })
   }
 }
+
+test('charts shrink with the window, so the page never scrolls sideways', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 900 })
+  await page.goto('./')
+  const chart = page.locator('.sweep svg').first()
+  await expect(chart).toBeVisible()
+  await page.setViewportSize({ width: 375, height: 900 })
+  await expect.poll(() => chart.evaluate((el) => el.getBoundingClientRect().width)).toBeLessThan(375)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
+})
