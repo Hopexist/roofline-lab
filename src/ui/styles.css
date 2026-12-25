@@ -1,0 +1,701 @@
+/* Log paper on a bench. One family: wide for the title, condensed for readings, so width does the work of a second face. */
+:root {
+  color-scheme: light;
+  --bench: #dfe7ea;
+  --panel: #eef3f5;
+  --sheet: #fbfdfd;
+  --ink: #10222e;
+  --ink-2: #435a67;
+  --rule: #a9bac2;
+  --control: #6b818d;
+  --grid-fine: #e2ecef;
+  --grid-major: #b9cdd4;
+  --cursor: #6f8793;
+  --alarm: #a81e1e;
+  --focus: #10222e;
+  --chip-1: #1f6fd0;
+  --chip-2: #d4501a;
+  --chip-3: #00897b;
+  --chip-4: #8b52d1;
+  --chip-5: #a87400;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bench: #091a20;
+  --panel: #0d2129;
+  --sheet: #0f252d;
+  --ink: #e4eff2;
+  --ink-2: #9fb6bf;
+  --rule: #2c4a55;
+  --control: #6d8b97;
+  --grid-fine: #16313a;
+  --grid-major: #2b4a55;
+  --cursor: #7893a0;
+  --alarm: #ff9c91;
+  --focus: #e4eff2;
+  --chip-1: #4a97f0;
+  --chip-2: #ec7338;
+  --chip-3: #12b09c;
+  --chip-4: #a184ee;
+  --chip-5: #c49218;
+}
+
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bench);
+  color: var(--ink);
+  font: 400 16px/1.5 'Archivo Variable', Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+fieldset {
+  margin: 0;
+  padding: 0;
+}
+h1 {
+  font-size: 22px;
+  font-weight: 700;
+  font-stretch: 125%;
+  line-height: 1.2;
+}
+h2 {
+  font-size: 19px;
+  font-weight: 650;
+  font-stretch: 112%;
+  line-height: 1.3;
+}
+h3 {
+  font-size: 15px;
+  font-weight: 650;
+}
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+a:hover {
+  text-decoration-thickness: 2px;
+}
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Controls */
+button,
+input,
+select {
+  font: inherit;
+  font-size: 15px;
+  color: inherit;
+}
+button {
+  min-height: 36px;
+  padding: 5px 12px;
+  background: var(--sheet);
+  border: 1px solid var(--control);
+  border-radius: 3px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+button:hover:not(:disabled) {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+button:disabled {
+  cursor: default;
+  color: var(--ink-2);
+  border-color: var(--rule);
+}
+button.primary {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--sheet);
+}
+input:not([type='checkbox'], [type='range'], [type='file']),
+select {
+  width: 100%;
+  min-height: 38px;
+  padding: 6px 9px;
+  background: var(--sheet);
+  border: 1px solid var(--control);
+  border-radius: 3px;
+}
+input::placeholder {
+  color: var(--ink-2);
+  opacity: 1;
+}
+input[type='checkbox'],
+input[type='range'] {
+  accent-color: var(--ink);
+}
+input[type='file'] {
+  max-width: 100%;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Page */
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 18px;
+  padding: 16px 24px 12px;
+}
+header p {
+  color: var(--ink-2);
+}
+header nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-left: auto;
+}
+main,
+footer {
+  padding: 0 24px;
+}
+footer {
+  padding-block: 28px 40px;
+  color: var(--ink-2);
+}
+footer p {
+  max-width: 75ch;
+}
+
+/* The bench: chart sheet with its reading alongside */
+.bench {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 370px;
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  scroll-margin-top: 12px;
+}
+.stage {
+  min-width: 0;
+}
+.stage-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 10px 16px;
+}
+.stage-bar fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  border: 0;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 32px;
+  cursor: pointer;
+}
+.swatch {
+  display: inline-block;
+  width: 14px;
+  height: 4px;
+  margin-right: 7px;
+  vertical-align: middle;
+}
+.chip .swatch {
+  margin: 0;
+}
+aside {
+  padding: 18px 20px 20px;
+  background: var(--panel);
+  border-left: 1px solid var(--rule);
+}
+.empty {
+  display: grid;
+  place-items: center;
+  min-height: 400px;
+  padding: 24px;
+  text-align: center;
+  color: var(--ink-2);
+}
+.unplotted {
+  padding: 4px 16px 10px 34px;
+  font-size: 15px;
+}
+
+/* Chart */
+.chart {
+  padding: 0;
+  min-height: 330px;
+}
+.chart svg {
+  display: block;
+  font-size: 12.5px;
+}
+.chart text {
+  fill: var(--ink);
+}
+.sheet {
+  fill: var(--sheet);
+}
+.grid path {
+  fill: none;
+  stroke-width: 1;
+}
+.grid .fine {
+  stroke: var(--grid-fine);
+}
+.grid .major {
+  stroke: var(--grid-major);
+}
+.grid text {
+  fill: var(--ink-2);
+}
+.grid .axis {
+  paint-order: stroke;
+  stroke: var(--sheet);
+  stroke-width: 4px;
+}
+.roof {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.roof.ghost {
+  stroke-width: 1.5;
+  stroke-dasharray: 2 5;
+}
+.knee {
+  fill: var(--sheet);
+  stroke-width: 1.5;
+}
+.roof-label path {
+  fill: none;
+  stroke-width: 1.5;
+}
+.roof-label text {
+  font-weight: 600;
+}
+.cursor line {
+  stroke: var(--cursor);
+  stroke-width: 1;
+  stroke-dasharray: 5 3;
+}
+.cursor.on line {
+  stroke: var(--ink);
+  stroke-dasharray: none;
+}
+.cursor.on text {
+  font-weight: 700;
+}
+.point {
+  cursor: pointer;
+}
+.point:focus {
+  outline: none;
+}
+.point .dot {
+  fill: currentColor;
+  stroke: var(--sheet);
+  stroke-width: 2;
+}
+.point .ring {
+  fill: none;
+  stroke: none;
+}
+.point.on .ring {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.point:focus-visible .ring {
+  stroke: var(--focus);
+  stroke-width: 3;
+}
+circle.point.ghost {
+  fill: var(--sheet);
+  stroke-width: 1.5;
+}
+.measured line,
+.measured path {
+  stroke: currentColor;
+  stroke-width: 2;
+  fill: none;
+}
+.measured line {
+  stroke-width: 1.5;
+  stroke-dasharray: 2 3;
+}
+.reading path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.reading .limit {
+  stroke-width: 6;
+  opacity: 0.45;
+}
+.tag {
+  fill: var(--ink);
+}
+.chart .tag-text {
+  fill: var(--sheet);
+  font-weight: 600;
+}
+/* Motion shows two things only: the route to the limiting roof, and a point moving when an input changes. */
+@media (prefers-reduced-motion: no-preference) {
+  .reading path {
+    stroke-dasharray: 1;
+    animation: draw 0.35s ease-out both;
+  }
+  .reading .limit {
+    animation-delay: 0.25s;
+  }
+  .mover {
+    transition: transform 0.25s ease-out;
+  }
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+}
+
+/* What if */
+.what-if {
+  display: grid;
+  grid-template-columns: auto repeat(4, minmax(0, 1fr)) auto;
+  align-items: center;
+  gap: 8px 20px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--rule);
+}
+.what-if span {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  font-size: 15px;
+}
+.what-if input {
+  display: block;
+  width: 100%;
+  height: 24px;
+  margin: 0;
+}
+
+/* Reading */
+.readout {
+  display: grid;
+  gap: 12px;
+  font-size: 15px;
+}
+aside h2 {
+  margin-bottom: 8px;
+}
+.verdict {
+  font-size: 17px;
+  line-height: 1.45;
+}
+.sums {
+  font-stretch: 88%;
+}
+.sums div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 12px;
+  padding: 5px 0;
+  border-top: 1px solid var(--rule);
+}
+.sums .total {
+  border-top: 2px solid var(--ink);
+}
+.sums dt {
+  color: var(--ink-2);
+}
+.sums dd {
+  margin-left: auto;
+  text-align: right;
+}
+.readout ul {
+  padding-left: 18px;
+}
+.readout h3 {
+  margin-bottom: -8px;
+}
+.sources li span {
+  display: block;
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+/* Guide */
+.guide {
+  padding: 30px 0 32px;
+}
+.guide ol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 36px;
+  margin-top: 10px;
+  padding-left: 20px;
+}
+.guide li::marker {
+  font-weight: 700;
+}
+.guide .actions {
+  margin-top: 10px;
+}
+
+/* Kernels and results */
+.desk {
+  display: grid;
+  grid-template-columns: 350px minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+.panel {
+  padding: 16px 18px 18px;
+  background: var(--panel);
+  border: 1px solid var(--rule);
+}
+.kernel-list {
+  list-style: none;
+  margin: 8px 0 18px;
+}
+.kernel-list li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 0;
+  border-top: 1px solid var(--rule);
+}
+.kernel-list li.on {
+  box-shadow: -6px 0 0 var(--panel), -9px 0 0 var(--ink);
+}
+.kernel-list span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.kernel-list button {
+  min-height: 32px;
+  padding: 2px 8px;
+  font-size: 14px;
+}
+form {
+  display: grid;
+  gap: 12px;
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  align-items: end;
+}
+label {
+  font-size: 14px;
+  line-height: 1.35;
+}
+.chip {
+  font-size: 15px;
+}
+.pair label > input:not([type='checkbox']),
+.pair select {
+  margin-top: 4px;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+}
+.hint {
+  color: var(--ink-2);
+  font-size: 14px;
+}
+.error {
+  color: var(--alarm);
+}
+.csv {
+  margin-top: 18px;
+  font-size: 15px;
+}
+.csv > * + * {
+  margin-top: 8px;
+}
+.csv ul {
+  padding-left: 18px;
+}
+summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+pre {
+  overflow-x: auto;
+  margin: 0;
+  padding: 8px 10px;
+  background: var(--sheet);
+  font-size: 13px;
+}
+.notice {
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  background: var(--sheet);
+  border: 2px solid var(--alarm);
+}
+.notice ul {
+  margin: 4px 0 10px;
+  padding-left: 18px;
+}
+.readout .notice {
+  margin: 0;
+}
+
+/* Tables */
+.scroll {
+  /* Keeps visually hidden text inside the scroller instead of widening the page. */
+  position: relative;
+  overflow-x: auto;
+  margin-top: 10px;
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  font-stretch: 92%;
+}
+th,
+td {
+  padding: 6px 12px;
+  text-align: left;
+  vertical-align: middle;
+}
+thead th {
+  color: var(--ink-2);
+  font-weight: 500;
+  vertical-align: bottom;
+}
+tbody th {
+  font-weight: 650;
+}
+tbody tr.first > * {
+  border-top: 1px solid var(--rule);
+}
+tr.on > * {
+  background: var(--panel);
+}
+.n {
+  text-align: right;
+  white-space: nowrap;
+}
+.chip-cell {
+  white-space: nowrap;
+}
+td button {
+  min-height: 30px;
+  padding: 2px 9px;
+  font-size: 14px;
+}
+.working > td {
+  padding: 6px 12px 18px;
+  background: var(--panel);
+}
+.working .readout {
+  max-width: 560px;
+  font-stretch: 100%;
+}
+.chip-sources {
+  margin-top: 22px;
+}
+.chip-sources p {
+  margin-top: 6px;
+  max-width: 75ch;
+}
+table small {
+  font-size: 14px;
+  font-weight: 400;
+}
+.chip-sources small {
+  display: block;
+}
+.note {
+  min-width: 260px;
+}
+.crash {
+  padding-top: 40px;
+}
+
+@media (max-width: 1080px) {
+  .bench,
+  .desk {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  aside {
+    border-left: 0;
+    border-top: 1px solid var(--rule);
+  }
+  .guide ol {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 70ch;
+  }
+}
+@media (max-width: 720px) {
+  header,
+  main,
+  footer {
+    padding-inline: 12px;
+  }
+  header nav {
+    margin-left: 0;
+  }
+  .stage-bar,
+  .what-if {
+    padding-inline: 12px;
+  }
+  .what-if {
+    grid-template-columns: 1fr 1fr;
+  }
+  .what-if h2 {
+    grid-row: 1;
+  }
+  .what-if button {
+    grid-area: 1 / 2;
+    justify-self: end;
+  }
+  aside {
+    padding-inline: 14px;
+  }
+}
+@media (forced-colors: active) {
+  .swatch {
+    forced-color-adjust: none;
+  }
+}

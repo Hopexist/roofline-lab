@@ -222,6 +222,18 @@ export function kernelWork(spec: KernelSpec): KernelWork {
   }
   requireNumber(work.flops, 'FLOPs')
   requireNumber(work.bytes, 'Bytes')
+  if (work.flops === 0 && work.bytes === 0) throw new InputError('FLOPs and bytes are both zero, so there is nothing to analyze.')
   if (spec.measuredTimeMs !== undefined) work.measuredTimeMs = requireNumber(spec.measuredTimeMs, 'Measured time', true)
   return work
+}
+
+/** The user's name for a kernel, or its type. Repeats are told apart by number. */
+export function kernelNames(specs: KernelSpec[]): string[] {
+  const seen = new Map<string, number>()
+  return specs.map((spec) => {
+    const name = spec.name || KERNELS[spec.kind].label
+    const count = (seen.get(name) ?? 0) + 1
+    seen.set(name, count)
+    return count === 1 ? name : `${name} (${count})`
+  })
 }

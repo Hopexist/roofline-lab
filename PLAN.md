@@ -42,12 +42,12 @@ If a plugin is missing or fails twice, do the step without it and note that in `
 
 ## Phase 3: Working app
 
-- [ ] SVG roofline: log-log, one roof per selected chip, balance points marked, kernels plotted
-- [ ] Kernel form: presets with parameters, plus a custom kernel (FLOPs, bytes, precision, optional measured time)
-- [ ] Result table: chip by kernel with attainable, % of peak, bound, min time
-- [ ] One plain sentence per result, such as "Memory bound on H100: at most 0.83% of peak. Raising OI from 0.17 to 20 would reach the roof."
-- [ ] "What if" controls: scale FLOPs, bytes, bandwidth or peak and watch the point move
-- [ ] URL state, CSV kernel import with row-level errors, CSV and SVG export
+- [x] SVG roofline: log-log, one roof per selected chip, balance points marked, kernels plotted
+- [x] Kernel form: presets with parameters, plus a custom kernel (FLOPs, bytes, precision, optional measured time)
+- [x] Result table: chip by kernel with attainable, % of peak, bound, min time
+- [x] One plain sentence per result, such as "Memory bound on H100: at most 0.83% of peak. Raising OI from 0.17 to 20 would reach the roof."
+- [x] "What if" controls: scale FLOPs, bytes, bandwidth or peak and watch the point move
+- [x] URL state, CSV kernel import with row-level errors, CSV and SVG export
 
 **Gate:** e2e covers preset, custom kernel, bad input, CSV import and reload from a shared URL.
 
@@ -55,13 +55,13 @@ If a plugin is missing or fails twice, do the step without it and note that in `
 
 Run `frontend-design` first and write the direction in `docs/DECISIONS.md`. It should feel like a precise lab instrument, not a generic dashboard template.
 
-- [ ] The chart is the hero. First load shows a real comparison: SAXPY, stencil and GEMM on H100, A100 and MI300X
-- [ ] Hover or focus on a point draws its path to the limiting roof and shows the arithmetic
-- [ ] Short guided example: why SAXPY cannot use an H100's compute
-- [ ] Labels that do not collide, with leader lines where points crowd
-- [ ] Light and dark themes, both designed; empty, error and loading states
-- [ ] Sources and assumptions one click from any number
-- [ ] Motion only where it explains something, and off under reduced motion
+- [x] The chart is the hero. First load shows a real comparison: SAXPY, stencil and GEMM on H100, A100 and MI300X
+- [x] Hover or focus on a point draws its path to the limiting roof and shows the arithmetic
+- [x] Short guided example: why SAXPY cannot use an H100's compute
+- [x] Labels that do not collide, with leader lines where points crowd
+- [x] Light and dark themes, both designed; empty, error and loading states
+- [x] Sources and assumptions one click from any number
+- [x] Motion only where it explains something, and off under reduced motion
 
 **Gate:** look at real screenshots at 375, 768 and 1440 px in both themes, list the problems found, fix them, and look again. Automated accessibility scan (`@axe-core/playwright`) has no serious issues. No console errors.
 
@@ -86,6 +86,8 @@ Run `frontend-design` first and write the direction in `docs/DECISIONS.md`. It s
 ## Status log
 
 Newest first: time, phase, what landed, what is next.
+
+- 2026-12-25 01:15, phases 3 and 4: chart, kernel form, results table, what-if, URL state, CSV and SVG, both themes, accessibility scan. Next: docs, review, live check.
 
 - 2026-12-25 01:02, phases 1 and 2: core model, golden and property tests, five sourced chips, CLI. Next: the app.
 - 2026-12-25 00:57, phase 0: skeleton, CI and Pages workflow. Next: the core model.

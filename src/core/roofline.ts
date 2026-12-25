@@ -44,6 +44,8 @@ export interface Point {
   peak: number
   bandwidth: number
   balance: number
+  /** OI x bandwidth: what memory alone would allow. */
+  memoryLimit: number
   attainable: number
   fractionOfPeak: number
   bound: Bound
@@ -111,6 +113,7 @@ export function analyze(chip: Chip, work: Work): Analysis {
     peak,
     bandwidth,
     balance,
+    memoryLimit: oi * bandwidth,
     attainable,
     fractionOfPeak: attainable / peak,
     bound: boundOf(oi, balance),
@@ -140,7 +143,7 @@ export const scaleChip = (chip: Chip, w: WhatIf): Chip => ({
 })
 
 /** A measured time belongs to the real run, so a hypothetical change drops it. */
-export function scaleWork(work: Work, w: WhatIf): Work {
+export function scaleWork<T extends Work>(work: T, w: WhatIf): T {
   const scaled = { ...work, flops: work.flops * w.flops, bytes: work.bytes * w.bytes }
   if (isChanged(w)) delete scaled.measuredTimeMs
   return scaled

@@ -16,3 +16,12 @@ One line each: choice, then reason. Newest last.
 - MI300X TF32 is left out: the ROCm table calls it a vector rate, which conflicts with how the other matrix rows are listed.
 - MI325X, RTX 4090 and server CPUs are left out: no vendor page that could be opened confirmed all the numbers needed.
 - Memory type (HBM3 and so on) is not stored, because the pages used do not all print it.
+- Design direction: log-log chart paper on an instrument bench. The chart sheet is the page's one bold element; the rest is quiet.
+  - Each kernel is a vertical cursor, because its OI is the same on every chip. One label per kernel then serves every chip.
+  - One typeface, Archivo: wide for the title, condensed for readings. Colour identifies the chip only, and every roof is also labelled with its name.
+  - Light is cool enamel and white paper; dark is deep blue-green glass. Both chip palettes pass a colour-blindness and contrast check.
+  - Motion does two jobs: drawing the route to the limiting roof, and moving a point when an input changes.
+- `d3-scale` is not used: a log scale is one line, so the dependency was not needed.
+- The arithmetic sits beside the chart rather than in a tooltip, so it works by touch and keyboard and does not cover the lines.
+- The chart holds 20 kernels at most, to keep the labels readable.
+- CSV import takes custom kernels only (FLOPs and bytes). Presets have parameters that differ by kernel, which would need a column for each.
