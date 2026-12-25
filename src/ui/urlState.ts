@@ -6,6 +6,7 @@ import { STARTER_CHIPS, STARTER_KERNELS } from '../data/presets.ts'
 // Query string: c = chips, k = one per kernel (kind~precision~key:value,...~measuredMs@chip~name),
 // w = what-if factors (flops,bytes,bandwidth,peak), s = selected point (kernel index~chip).
 
+/** The guided example may add one more, so links accept one above what the form allows. */
 export const MAX_KERNELS = 20
 
 export interface ViewState {
@@ -22,7 +23,7 @@ export const STARTER: ViewState = {
   selected: { kernel: 0, chip: STARTER_CHIPS[0]! },
 }
 
-const encodeKernel = (k: KernelSpec) =>
+export const encodeKernel = (k: KernelSpec) =>
   [
     k.kind,
     k.precision,
@@ -80,7 +81,7 @@ export function decodeState(search: string): { state: ViewState; problems: strin
     kernels = []
     for (const text of q.getAll('k').filter(Boolean)) {
       try {
-        if (kernels.length === MAX_KERNELS) throw new InputError(`only ${MAX_KERNELS} kernels fit on one chart`)
+        if (kernels.length > MAX_KERNELS) throw new InputError(`only ${MAX_KERNELS} kernels fit on one chart`)
         kernels.push(decodeKernel(text))
       } catch (error) {
         if (!(error instanceof InputError)) throw error

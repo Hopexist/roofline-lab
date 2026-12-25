@@ -67,6 +67,7 @@ test('explains bad input and leaves the chart alone', async ({ page }) => {
     ['-5', 'Vector length n cannot be negative.'],
     ['abc', 'Vector length n must be a number.'],
     ['1.5', 'Vector length n must be a whole number.'],
+    ['1,5', 'Vector length n must be a number.'],
   ] as const) {
     await f.getByLabel('Vector length n').fill(value)
     await page.getByRole('button', { name: 'Add kernel' }).click()
@@ -128,6 +129,19 @@ test('the guided example shows that only bandwidth helps SAXPY', async ({ page }
   await expect(reading(page).getByRole('link', { name: /memory bandwidth, 3.35 TB/ })).toBeVisible()
 })
 
+test('the guided example keeps the kernels already on the chart', async ({ page }) => {
+  await page.goto('./?c=mi300x&k=dot~fp32~n:1e6~~Mine')
+  await page.getByRole('button', { name: 'Double the bandwidth' }).click()
+  await expect(row(page, 'Mine', 'MI300X')).toBeVisible()
+  await expect(row(page, 'SAXPY', 'H100')).toContainText('1.1167 TFLOP/s')
+})
+
+test('a point can be activated without a pointer', async ({ page }) => {
+  await page.goto('./')
+  await page.locator('[data-key="2~a100-80gb-sxm"]').dispatchEvent('click')
+  await expect(reading(page).getByRole('heading', { level: 2 })).toHaveText('GEMM on A100')
+})
+
 test('the chart works from the keyboard', async ({ page }) => {
   await page.goto('./')
   await page.getByRole('button', { name: /^SAXPY\. Memory bound on H100/ }).focus()
@@ -158,6 +172,7 @@ test('exports CSV and SVG', async ({ page }) => {
   const svg = await save('Save SVG')
   expect(svg).toContain('MI300X')
   expect(svg).not.toContain('var(')
+  expect(svg.match(/transform="translate\([\d.]+, [\d.]+\)"/g)).toHaveLength(9)
   expect(await page.evaluate((s) => new DOMParser().parseFromString(s, 'image/svg+xml').querySelector('parsererror'), svg)).toBeNull()
 })
 

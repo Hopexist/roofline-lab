@@ -142,6 +142,8 @@ describe('kernels', () => {
     ['saxpy', { n: 1.5 }, /whole number/],
     ['saxpy', { n: 0 }, /greater than zero/],
     ['saxpy', { z: 1 }, /no parameter "z"/],
+    ['custom', { flops: 1e308 }, /limit is 1e30/],
+    ['custom', { flops: 1e-300 }, /0, or 1 or more/],
   ] as const)('%s rejects %o', (kind, params, message) => {
     expect(() => kernelWork({ kind, precision: 'fp32', params: { ...params } })).toThrow(message)
   })

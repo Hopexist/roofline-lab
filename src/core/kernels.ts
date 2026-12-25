@@ -195,6 +195,14 @@ export interface KernelWork extends Work {
   assumptions: string[]
 }
 
+/** FLOPs and bytes are counts. The upper limit keeps every later product and ratio finite. */
+const MAX_AMOUNT = 1e30
+function requireAmount(value: number, label: string) {
+  requireNumber(value, label)
+  if (value > 0 && value < 1) throw new InputError(`${label} must be 0, or 1 or more.`)
+  if (value > MAX_AMOUNT) throw new InputError(`${label} is too large; the limit is ${MAX_AMOUNT.toExponential().replace('+', '')}.`)
+}
+
 /** Fills in defaults and checks every parameter. */
 export function resolveParams(kind: KernelKind, given: Values): Values {
   const def = KERNELS[kind]
@@ -208,6 +216,7 @@ export function resolveParams(kind: KernelKind, given: Values): Values {
     requireNumber(value, p.label, p.type === 'size')
     if (p.type === 'size' && !Number.isInteger(value)) throw new InputError(`${p.label} must be a whole number.`)
     if (p.type === 'flag' && value !== 0 && value !== 1) throw new InputError(`${p.label} must be 0 or 1.`)
+    if (p.type === 'amount') requireAmount(value, p.label)
     values[p.key] = value
   }
   return values
@@ -222,12 +231,13 @@ export function kernelWork(spec: KernelSpec, chipId?: string): KernelWork {
     precision: spec.precision,
     unit: def.unit(values),
   }
-  requireNumber(work.flops, 'FLOPs')
-  requireNumber(work.bytes, 'Bytes')
+  requireAmount(work.flops, 'FLOPs')
+  requireAmount(work.bytes, 'Bytes')
   if (work.flops === 0 && work.bytes === 0) throw new InputError('FLOPs and bytes are both zero, so there is nothing to analyze.')
   if (spec.measured) {
     const time = requireNumber(spec.measured.timeMs, 'Measured time', true)
     if (work.flops === 0) throw new InputError('A measured time needs FLOPs above zero to give a rate.')
+    if (time < 1e-9 || time > 1e12) throw new InputError('Measured time must be between 1e-9 and 1e12 ms.')
     if (!spec.measured.chip) throw new InputError('A measured time needs the chip it was measured on.')
     if (spec.measured.chip === chipId) work.measuredTimeMs = time
   }

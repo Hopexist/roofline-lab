@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type RefObject } from 'react'
 import { num, precisionLabel, sentence, si } from '../core/format.ts'
-import type { Point } from '../core/roofline.ts'
+import { attainableRate, balancePoint, type Point } from '../core/roofline.ts'
 import { decades, logScale, placeFlags, spread, type LogScale } from './layout.ts'
 import { chipColor, resultKey, type Result, type Roof } from './model.ts'
 
@@ -68,7 +68,7 @@ function Plot({ svgRef, results, baseline, roofs, baseRoofs, active, onHover, on
   const x0 = left
   const x1 = Math.max(left + 60, width - right)
 
-  const balances = allRoofs.flatMap((r) => r.ceilings.map((c) => c.flopsPerSec / r.chip.memory.bytesPerSec))
+  const balances = allRoofs.flatMap((r) => r.ceilings.map((c) => balancePoint(c.flopsPerSec, r.chip.memory.bytesPerSec)))
   const [xLo, xHi] = decades([...allPoints.map((p) => p.oi), ...balances], [-2, 3])
   const x = logScale(xLo, xHi, x0, x1)
   const px = (oi: number) => (oi === Infinity ? x1 : x(oi))
@@ -168,7 +168,7 @@ function Plot({ svgRef, results, baseline, roofs, baseRoofs, active, onHover, on
       </g>
       {roofs.flatMap(({ chip, ceilings }) =>
         ceilings.map((c) => {
-          const oi = c.flopsPerSec / chip.memory.bytesPerSec
+          const oi = balancePoint(c.flopsPerSec, chip.memory.bytesPerSec)
           return (
             <rect
               key={`${chip.id}${c.precision}${c.unit}`}
@@ -218,6 +218,8 @@ function Plot({ svgRef, results, baseline, roofs, baseRoofs, active, onHover, on
             aria-pressed={on}
             aria-label={`${r.name}. ${sentence(r.analysis, r.chip.shortName)}`}
             onKeyDown={(e) => onKeyDown(e, r)}
+            // Assistive technology clicks without a pointer, so the coordinates mean nothing.
+            onClick={(e) => e.detail === 0 && onSelect(r)}
             style={{ color: chipColor(r.chip.id) }}
           >
             {achieved !== undefined && (
@@ -267,9 +269,9 @@ function RoofLines({ roof: { chip, ceilings }, x, y, x1, className }: { roof: Ro
   const bw = chip.memory.bytesPerSec
   const start = 10 ** x.lo
   const highest = ceilings[0]!.flopsPerSec
-  const flats = ceilings.map((c) => `M${x(c.flopsPerSec / bw)} ${y(c.flopsPerSec)}H${x1}`).join('')
+  const flats = ceilings.map((c) => `M${x(balancePoint(c.flopsPerSec, bw))} ${y(c.flopsPerSec)}H${x1}`).join('')
   return (
-    <path className={className} style={{ stroke: chipColor(chip.id) }} d={`M${x(start)} ${y(start * bw)}L${x(highest / bw)} ${y(highest)}${flats}`} />
+    <path className={className} style={{ stroke: chipColor(chip.id) }} d={`M${x(start)} ${y(attainableRate(start, highest, bw))}L${x(balancePoint(highest, bw))} ${y(highest)}${flats}`} />
   )
 }
 

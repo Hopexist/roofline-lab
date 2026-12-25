@@ -27,8 +27,9 @@ export function exportSvg(svg: SVGSVGElement) {
   const originals = svg.querySelectorAll<SVGElement>('*')
   copy.querySelectorAll<SVGElement>('*').forEach((el, i) => {
     const style = getComputedStyle(originals[i]!)
-    const transform = el.classList.contains('mover') ? `transform:${el.style.transform};` : ''
-    el.setAttribute('style', transform + STYLES.map((p) => `${p}:${style.getPropertyValue(p)}`).join(';'))
+    // Drawing programs ignore CSS transforms, so a point's position becomes an SVG attribute.
+    if (el.classList.contains('mover')) el.setAttribute('transform', el.style.transform.replaceAll('px', ''))
+    el.setAttribute('style', STYLES.map((p) => `${p}:${style.getPropertyValue(p)}`).join(';'))
     for (const name of ['class', 'role', 'tabindex', 'aria-pressed']) el.removeAttribute(name)
   })
   copy.setAttribute('xmlns', 'http://www.w3.org/2000/svg')

@@ -8,7 +8,7 @@ import { KernelPanel } from './KernelPanel.tsx'
 import { buildResults, buildRoofs, chipColor, resultKey, type Result } from './model.ts'
 import { ChipSources, Guide, ResultsTable, WhatIfPanel } from './Panels.tsx'
 import { Readout } from './Readout.tsx'
-import { decodeState, encodeState, STARTER, type ViewState } from './urlState.ts'
+import { decodeState, encodeKernel, encodeState, STARTER, type ViewState } from './urlState.ts'
 
 export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   override state = { failed: false }
@@ -99,7 +99,17 @@ export function App() {
 
   function tryWhatIf(next: WhatIf) {
     setHover(null)
-    setState({ ...STARTER, whatIf: next })
+    // Keep the user's view; add the SAXPY and chip that the guide talks about only if they are missing.
+    setState((s) => {
+      const [saxpy, chip] = [STARTER.kernels[0]!, STARTER.chips[0]!]
+      const at = s.kernels.findIndex((k) => encodeKernel({ ...k, name: undefined, measured: undefined }) === encodeKernel(saxpy))
+      return {
+        chips: s.chips.includes(chip) ? s.chips : [chip, ...s.chips],
+        kernels: at === -1 ? [...s.kernels, saxpy] : s.kernels,
+        whatIf: next,
+        selected: { kernel: at === -1 ? s.kernels.length : at, chip },
+      }
+    })
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches
     chart.current?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' })
   }
@@ -219,7 +229,7 @@ export function App() {
           <section aria-labelledby="results">
             <h2 id="results">Results</h2>
             {results.length ? (
-              <ResultsTable results={results} selected={selectedKey} changed={changed} onSelect={select} />
+              <ResultsTable key={kernels.length} results={results} selected={selectedKey} changed={changed} onSelect={select} />
             ) : (
               <p>Results appear here once there is a kernel and a chip.</p>
             )}

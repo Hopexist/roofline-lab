@@ -67,11 +67,11 @@ Run `frontend-design` first and write the direction in `docs/DECISIONS.md`. It s
 
 ## Phase 5: Review and ship
 
-- [ ] `pr-review-toolkit` on the full diff; fix real findings, log rejected ones
-- [ ] Reopen each chip source and compare it with `chips.json`
-- [ ] `docs/MODEL.md`: derivations, assumptions, and what a roofline leaves out (latency, cache levels, occupancy, communication)
-- [ ] README: live link, screenshot, one worked example, how to run, limits
-- [ ] Load the live site and confirm one golden value on screen
+- [x] `pr-review-toolkit` on the full diff; fix real findings, log rejected ones
+- [x] Reopen each chip source and compare it with `chips.json`
+- [x] `docs/MODEL.md`: derivations, assumptions, and what a roofline leaves out (latency, cache levels, occupancy, communication)
+- [x] README: live link, screenshot, one worked example, how to run, limits
+- [x] Load the live site and confirm one golden value on screen
 
 **Gate:** `npm run check` and `npm run e2e` pass, CI is green, the live site works, everything is pushed.
 
@@ -87,7 +87,7 @@ Run `frontend-design` first and write the direction in `docs/DECISIONS.md`. It s
 
 Newest first: time, phase, what landed, what is next.
 
+- 2026-12-25 01:20, phase 5: review and fixes, all chip sources reopened and matched, MODEL.md, README, live site checked. Next: phase 6 backlog.
 - 2026-12-25 01:15, phases 3 and 4: chart, kernel form, results table, what-if, URL state, CSV and SVG, both themes, accessibility scan. Next: docs, review, live check.
-
 - 2026-12-25 01:02, phases 1 and 2: core model, golden and property tests, five sourced chips, CLI. Next: the app.
 - 2026-12-25 00:57, phase 0: skeleton, CI and Pages workflow. Next: the core model.

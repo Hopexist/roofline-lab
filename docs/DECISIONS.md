@@ -26,3 +26,6 @@ One line each: choice, then reason. Newest last.
 - The arithmetic sits beside the chart rather than in a tooltip, so it works by touch and keyboard and does not cover the lines.
 - The chart holds 20 kernels at most, to keep the labels readable.
 - CSV import takes custom kernels only (FLOPs and bytes). Presets have parameters that differ by kernel, which would need a column for each.
+- `pr-review-toolkit` was not available, so the Phase 5 review used the `code-review` skill over the whole project.
+- FLOPs and bytes must be 0 or between 1 and 1e30, so no later product or ratio can overflow.
+- In number fields, commas may only group thousands. `1,5` is an error, not 15.

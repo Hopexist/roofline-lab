@@ -25,12 +25,15 @@ const toDraft = (spec: KernelSpec): Draft => ({
   values: Object.fromEntries(Object.entries(spec.params).map(([k, v]) => [k, String(v)])),
 })
 
+/** Commas may group thousands (1,000,000). Any other comma is unreadable, so 1,5 is never taken as 15. */
+const toNumber = (text: string) => Number(/^\s*\d{1,3}(,\d{3})+(\.\d+)?\s*$/.test(text) ? text.replaceAll(',', '') : text)
+
 /** Blank sizes fall back to their defaults; anything else must read as a number. */
 function toSpec(draft: Draft): KernelSpec {
   const spec: KernelSpec = { kind: draft.kind, precision: draft.precision, params: {} }
-  for (const [key, text] of Object.entries(draft.values)) if (text.trim()) spec.params[key] = Number(text.replaceAll(',', ''))
+  for (const [key, text] of Object.entries(draft.values)) if (text.trim()) spec.params[key] = toNumber(text)
   if (draft.name.trim()) spec.name = draft.name.trim()
-  if (draft.measured.trim()) spec.measured = { timeMs: Number(draft.measured), chip: draft.measuredOn }
+  if (draft.measured.trim()) spec.measured = { timeMs: toNumber(draft.measured), chip: draft.measuredOn }
   kernelWork(spec)
   return spec
 }
@@ -39,7 +42,7 @@ function toSpec(draft: Draft): KernelSpec {
 function placeholders(draft: Draft): Record<string, number> {
   const given: Record<string, number> = {}
   for (const [key, text] of Object.entries(draft.values)) {
-    const value = Number(text.replaceAll(',', ''))
+    const value = toNumber(text)
     if (text.trim() && Number.isInteger(value) && value > 0) given[key] = value
   }
   try {
@@ -90,7 +93,7 @@ export function KernelPanel({ kernels, onChange }: Props) {
   async function importFile(file: File) {
     try {
       const result = parseKernelCsv(await file.text(), CHIPS.map((c) => c.id))
-      const room = MAX_KERNELS - kernels.length
+      const room = Math.max(0, MAX_KERNELS - kernels.length)
       const kept = result.kernels.slice(0, room)
       const errors = [...result.errors]
       if (kept.length < result.kernels.length) {

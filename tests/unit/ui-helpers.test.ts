@@ -36,6 +36,8 @@ describe('CSV import', () => {
   it('escapes cells and makes formulas inert', () => {
     expect(csvCell('a,"b"')).toBe('"a,""b"""')
     expect(csvCell('=HYPERLINK(1)')).toBe("'=HYPERLINK(1)")
+    expect(csvCell('x\r=HYPERLINK(1)')).toBe('"x\r=HYPERLINK(1)"')
+    expect(csvCell('\r=1')).toBe('"\'\r=1"')
     expect(csvCell(-1)).toBe('-1')
   })
 })
