@@ -1,0 +1,301 @@
+[
+  {
+    "id": "h100-sxm",
+    "name": "NVIDIA H100 SXM",
+    "shortName": "H100",
+    "vendor": "NVIDIA",
+    "variant": "SXM, 80 GB",
+    "memory": {
+      "bytesPerSec": 3350000000000,
+      "sourceUrl": "https://www.nvidia.com/en-us/data-center/h100/",
+      "retrieved": "2026-12-25",
+      "note": "Printed as 3.35 TB/s for H100 SXM. Applies to the SXM column only."
+    },
+    "ceilings": [
+      {
+        "precision": "fp64",
+        "unit": "vector",
+        "flopsPerSec": 34000000000000,
+        "sourceUrl": "https://www.nvidia.com/en-us/data-center/h100/",
+        "retrieved": "2026-12-25",
+        "note": "Printed as FP64, 34 TFLOP/s. No sparsity mark."
+      },
+      {
+        "precision": "fp64",
+        "unit": "matrix",
+        "flopsPerSec": 67000000000000,
+        "sourceUrl": "https://www.nvidia.com/en-us/data-center/h100/",
+        "retrieved": "2026-12-25",
+        "note": "Printed as FP64 Tensor Core, 67 TFLOP/s. No sparsity mark."
+      },
+      {
+        "precision": "fp32",
+        "unit": "vector",
+        "flopsPerSec": 67000000000000,
+        "sourceUrl": "https://www.nvidia.com/en-us/data-center/h100/",
+        "retrieved": "2026-12-25",
+        "note": "Printed as FP32, 67 TFLOP/s. No sparsity mark."
+      },
+      {
+        "precision": "tf32",
+        "unit": "matrix",
+        "flopsPerSec": 494500000000000,
+        "sourceUrl": "https://www.nvidia.com/en-us/data-center/h100/",
+        "retrieved": "2026-12-25",
+        "note": "The page prints 989 TFLOP/s with sparsity and no dense figure. Dense is half of that."
+      },
+      {
+        "precision": "fp16",
+        "unit": "matrix",
+        "flopsPerSec": 989500000000000,
+        "sourceUrl": "https://www.nvidia.com/en-us/data-center/h100/",
+        "retrieved": "2026-12-25",
+        "note": "The page prints 1,979 TFLOP/s with sparsity and no dense figure. Dense is half of that."
+      },
+      {
+        "precision": "bf16",
+        "unit": "matrix",
+        "flopsPerSec": 989500000000000,
+        "sourceUrl": "https://www.nvidia.com/en-us/data-center/h100/",
+        "retrieved": "2026-12-25",
+        "note": "The page prints 1,979 TFLOP/s with sparsity and no dense figure. Dense is half of that."
+      }
+    ]
+  },
+  {
+    "id": "a100-80gb-sxm",
+    "name": "NVIDIA A100 80GB SXM",
+    "shortName": "A100",
+    "vendor": "NVIDIA",
+    "variant": "SXM4, 80 GB",
+    "memory": {
+      "bytesPerSec": 2039000000000,
+      "sourceUrl": "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/nvidia-a100-datasheet-us-nvidia-1758950-r4-web.pdf",
+      "retrieved": "2026-12-25",
+      "note": "Printed as 2,039 GB/s for A100 80GB SXM. The 80GB PCIe card is 1,935 GB/s."
+    },
+    "ceilings": [
+      {
+        "precision": "fp64",
+        "unit": "vector",
+        "flopsPerSec": 9700000000000,
+        "sourceUrl": "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/nvidia-a100-datasheet-us-nvidia-1758950-r4-web.pdf",
+        "retrieved": "2026-12-25",
+        "note": "Printed as FP64, 9.7 TFLOP/s, for all four variants."
+      },
+      {
+        "precision": "fp64",
+        "unit": "matrix",
+        "flopsPerSec": 19500000000000,
+        "sourceUrl": "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/nvidia-a100-datasheet-us-nvidia-1758950-r4-web.pdf",
+        "retrieved": "2026-12-25",
+        "note": "Printed as FP64 Tensor Core, 19.5 TFLOP/s."
+      },
+      {
+        "precision": "fp32",
+        "unit": "vector",
+        "flopsPerSec": 19500000000000,
+        "sourceUrl": "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/nvidia-a100-datasheet-us-nvidia-1758950-r4-web.pdf",
+        "retrieved": "2026-12-25",
+        "note": "Printed as FP32, 19.5 TFLOP/s."
+      },
+      {
+        "precision": "tf32",
+        "unit": "matrix",
+        "flopsPerSec": 156000000000000,
+        "sourceUrl": "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/nvidia-a100-datasheet-us-nvidia-1758950-r4-web.pdf",
+        "retrieved": "2026-12-25",
+        "note": "Printed as 156 | 312*, where * is with sparsity. The dense 156 is stored."
+      },
+      {
+        "precision": "fp16",
+        "unit": "matrix",
+        "flopsPerSec": 312000000000000,
+        "sourceUrl": "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/nvidia-a100-datasheet-us-nvidia-1758950-r4-web.pdf",
+        "retrieved": "2026-12-25",
+        "note": "Printed as 312 | 624*, where * is with sparsity. The dense 312 is stored."
+      },
+      {
+        "precision": "bf16",
+        "unit": "matrix",
+        "flopsPerSec": 312000000000000,
+        "sourceUrl": "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/nvidia-a100-datasheet-us-nvidia-1758950-r4-web.pdf",
+        "retrieved": "2026-12-25",
+        "note": "Printed as 312 | 624*, where * is with sparsity. The dense 312 is stored."
+      }
+    ]
+  },
+  {
+    "id": "mi300x",
+    "name": "AMD MI300X",
+    "shortName": "MI300X",
+    "vendor": "AMD",
+    "variant": "OAM, 192 GB",
+    "memory": {
+      "bytesPerSec": 5300000000000,
+      "sourceUrl": "https://rocm.docs.amd.com/en/docs-7.2.4/conceptual/gpu-arch/mi300.html",
+      "retrieved": "2026-12-25",
+      "note": "AMD ROCm docs: theoretical aggregated peak of 5.3 TB per second."
+    },
+    "ceilings": [
+      {
+        "precision": "fp64",
+        "unit": "vector",
+        "flopsPerSec": 81700000000000,
+        "sourceUrl": "https://rocm.docs.amd.com/en/docs-7.2.4/conceptual/gpu-arch/mi300.html",
+        "retrieved": "2026-12-25",
+        "note": "AMD ROCm docs, Vector FP64 row, peak for the whole OAM."
+      },
+      {
+        "precision": "fp64",
+        "unit": "matrix",
+        "flopsPerSec": 163400000000000,
+        "sourceUrl": "https://rocm.docs.amd.com/en/docs-7.2.4/conceptual/gpu-arch/mi300.html",
+        "retrieved": "2026-12-25",
+        "note": "AMD ROCm docs, Matrix FP64 row."
+      },
+      {
+        "precision": "fp32",
+        "unit": "vector",
+        "flopsPerSec": 163400000000000,
+        "sourceUrl": "https://rocm.docs.amd.com/en/docs-7.2.4/conceptual/gpu-arch/mi300.html",
+        "retrieved": "2026-12-25",
+        "note": "AMD ROCm docs, Vector FP32 row."
+      },
+      {
+        "precision": "fp32",
+        "unit": "matrix",
+        "flopsPerSec": 163400000000000,
+        "sourceUrl": "https://rocm.docs.amd.com/en/docs-7.2.4/conceptual/gpu-arch/mi300.html",
+        "retrieved": "2026-12-25",
+        "note": "AMD ROCm docs, Matrix FP32 row."
+      },
+      {
+        "precision": "fp16",
+        "unit": "matrix",
+        "flopsPerSec": 1307400000000000,
+        "sourceUrl": "https://rocm.docs.amd.com/en/docs-7.2.4/conceptual/gpu-arch/mi300.html",
+        "retrieved": "2026-12-25",
+        "note": "AMD ROCm docs, Matrix FP16 row: 2048 FLOPs per clock per CU, which is the dense rate."
+      },
+      {
+        "precision": "bf16",
+        "unit": "matrix",
+        "flopsPerSec": 1307400000000000,
+        "sourceUrl": "https://rocm.docs.amd.com/en/docs-7.2.4/conceptual/gpu-arch/mi300.html",
+        "retrieved": "2026-12-25",
+        "note": "AMD ROCm docs, Matrix BF16 row: 2048 FLOPs per clock per CU, which is the dense rate."
+      }
+    ]
+  },
+  {
+    "id": "h200-sxm",
+    "name": "NVIDIA H200 SXM",
+    "shortName": "H200",
+    "vendor": "NVIDIA",
+    "variant": "SXM, 141 GB",
+    "memory": {
+      "bytesPerSec": 4800000000000,
+      "sourceUrl": "https://www.nvidia.com/en-us/data-center/h200/",
+      "retrieved": "2026-12-25",
+      "note": "Printed as 4.8 TB/s for H200 SXM. NVIDIA marks H200 specifications as preliminary."
+    },
+    "ceilings": [
+      {
+        "precision": "fp64",
+        "unit": "vector",
+        "flopsPerSec": 34000000000000,
+        "sourceUrl": "https://www.nvidia.com/en-us/data-center/h200/",
+        "retrieved": "2026-12-25",
+        "note": "Printed as FP64, 34 TFLOP/s. No sparsity mark. NVIDIA marks H200 specifications as preliminary."
+      },
+      {
+        "precision": "fp64",
+        "unit": "matrix",
+        "flopsPerSec": 67000000000000,
+        "sourceUrl": "https://www.nvidia.com/en-us/data-center/h200/",
+        "retrieved": "2026-12-25",
+        "note": "Printed as FP64 Tensor Core, 67 TFLOP/s. No sparsity mark. NVIDIA marks H200 specifications as preliminary."
+      },
+      {
+        "precision": "fp32",
+        "unit": "vector",
+        "flopsPerSec": 67000000000000,
+        "sourceUrl": "https://www.nvidia.com/en-us/data-center/h200/",
+        "retrieved": "2026-12-25",
+        "note": "Printed as FP32, 67 TFLOP/s. No sparsity mark. NVIDIA marks H200 specifications as preliminary."
+      },
+      {
+        "precision": "tf32",
+        "unit": "matrix",
+        "flopsPerSec": 494500000000000,
+        "sourceUrl": "https://www.nvidia.com/en-us/data-center/h200/",
+        "retrieved": "2026-12-25",
+        "note": "The page prints 989 TFLOP/s with sparsity and no dense figure. Dense is half of that. NVIDIA marks H200 specifications as preliminary."
+      },
+      {
+        "precision": "fp16",
+        "unit": "matrix",
+        "flopsPerSec": 989500000000000,
+        "sourceUrl": "https://www.nvidia.com/en-us/data-center/h200/",
+        "retrieved": "2026-12-25",
+        "note": "The page prints 1,979 TFLOP/s with sparsity and no dense figure. Dense is half of that. NVIDIA marks H200 specifications as preliminary."
+      },
+      {
+        "precision": "bf16",
+        "unit": "matrix",
+        "flopsPerSec": 989500000000000,
+        "sourceUrl": "https://www.nvidia.com/en-us/data-center/h200/",
+        "retrieved": "2026-12-25",
+        "note": "The page prints 1,979 TFLOP/s with sparsity and no dense figure. Dense is half of that. NVIDIA marks H200 specifications as preliminary."
+      }
+    ]
+  },
+  {
+    "id": "l40s",
+    "name": "NVIDIA L40S",
+    "shortName": "L40S",
+    "vendor": "NVIDIA",
+    "variant": "PCIe, 48 GB",
+    "memory": {
+      "bytesPerSec": 864000000000,
+      "sourceUrl": "https://www.nvidia.com/en-us/data-center/l40s/",
+      "retrieved": "2026-12-25",
+      "note": "Printed as 864 GB/s, GDDR6 with ECC."
+    },
+    "ceilings": [
+      {
+        "precision": "fp32",
+        "unit": "vector",
+        "flopsPerSec": 91600000000000,
+        "sourceUrl": "https://www.nvidia.com/en-us/data-center/l40s/",
+        "retrieved": "2026-12-25",
+        "note": "Printed as FP32, 91.6 TFLOP/s. No sparsity mark."
+      },
+      {
+        "precision": "tf32",
+        "unit": "matrix",
+        "flopsPerSec": 183000000000000,
+        "sourceUrl": "https://www.nvidia.com/en-us/data-center/l40s/",
+        "retrieved": "2026-12-25",
+        "note": "Printed as 183 | 366*, where * is with sparsity. The dense 183 is stored."
+      },
+      {
+        "precision": "fp16",
+        "unit": "matrix",
+        "flopsPerSec": 362050000000000,
+        "sourceUrl": "https://www.nvidia.com/en-us/data-center/l40s/",
+        "retrieved": "2026-12-25",
+        "note": "Printed as 362.05 | 733*, where * is with sparsity. The dense figure is stored as printed, although it is not exactly half of 733."
+      },
+      {
+        "precision": "bf16",
+        "unit": "matrix",
+        "flopsPerSec": 362050000000000,
+        "sourceUrl": "https://www.nvidia.com/en-us/data-center/l40s/",
+        "retrieved": "2026-12-25",
+        "note": "Printed as 362.05 | 733*, where * is with sparsity. The dense figure is stored as printed, although it is not exactly half of 733."
+      }
+    ]
+  }
+]

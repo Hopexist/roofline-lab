@@ -1,11 +1,11 @@
 // Expected values come from CLAUDE.md and were computed separately from this project.
 // If a test here fails, the code is wrong. Do not edit an expected value.
 import { describe, expect, it } from 'vitest'
-import { analyze, balancePoint, type Chip, type Precision } from '../../src/core/roofline.ts'
+import { analyze, balancePoint, type Precision } from '../../src/core/roofline.ts'
 import { kernelWork, type KernelSpec } from '../../src/core/kernels.ts'
-import chipsJson from '../../src/data/chips.json' with { type: 'json' }
+import { CHIPS as chips } from '../../src/data/chips.ts'
 
-const chips = chipsJson as Chip[]
+
 const chip = (id: string) => {
   const found = chips.find((c) => c.id === id)
   if (!found) throw new Error(`missing chip ${id}`)

@@ -15,28 +15,28 @@ If a plugin is missing or fails twice, do the step without it and note that in `
 
 ## Phase 0: Skeleton and deploy
 
-- [ ] Vite + React + strict TypeScript, scripts from `CLAUDE.md`, `.gitignore` (include `.autorun`)
-- [ ] `vite.config.ts` base path set to `/roofline-lab/`
-- [ ] GitHub Actions: `npm ci`, `check` and `e2e` on push, then deploy to Pages with the official Pages actions
+- [x] Vite + React + strict TypeScript, scripts from `CLAUDE.md`, `.gitignore` (include `.autorun`)
+- [x] `vite.config.ts` base path set to `/roofline-lab/`
+- [x] GitHub Actions: `npm ci`, `check` and `e2e` on push, then deploy to Pages with the official Pages actions
 
 **Gate:** CI is green and the placeholder page loads at the Pages URL. If only Pages fails, log it and move on.
 
 ## Phase 1: Core model
 
-- [ ] Write the golden tests first and watch them fail
-- [ ] `roofline.ts`: OI, attainable, balance, time, bound, efficiency, validation
-- [ ] `kernels.ts`: every formula in `CLAUDE.md`, each returning FLOPs, bytes and its assumptions
-- [ ] Property tests: attainable never exceeds peak or OI x bandwidth; `flops / min time` equals attainable; more bandwidth never lowers the result
-- [ ] Edge cases: zero bytes, zero FLOPs, negative, NaN, very large values
+- [x] Write the golden tests first and watch them fail
+- [x] `roofline.ts`: OI, attainable, balance, time, bound, efficiency, validation
+- [x] `kernels.ts`: every formula in `CLAUDE.md`, each returning FLOPs, bytes and its assumptions
+- [x] Property tests: attainable never exceeds peak or OI x bandwidth; `flops / min time` equals attainable; more bandwidth never lowers the result
+- [x] Edge cases: zero bytes, zero FLOPs, negative, NaN, very large values
 
 **Gate:** all golden values pass to 5 significant digits (or the digits printed).
 
 ## Phase 2: Chip data and CLI
 
-- [ ] `chips.json` with a schema test: every number positive, dense and sourced
-- [ ] H100 SXM, A100 80GB SXM, MI300X first
-- [ ] Add up to 5 more when a vendor page confirms them. Candidates: H200, MI325X, L40S, RTX 4090, one server CPU
-- [ ] CLI prints OI, attainable, bound, min time and assumptions; `--json` too
+- [x] `chips.json` with a schema test: every number positive, dense and sourced
+- [x] H100 SXM, A100 80GB SXM, MI300X first
+- [x] Add up to 5 more when a vendor page confirms them. Candidates: H200, MI325X, L40S, RTX 4090, one server CPU
+- [x] CLI prints OI, attainable, bound, min time and assumptions; `--json` too
 
 **Gate:** CLI output matches the golden table for all three chips.
 
@@ -86,3 +86,6 @@ Run `frontend-design` first and write the direction in `docs/DECISIONS.md`. It s
 ## Status log
 
 Newest first: time, phase, what landed, what is next.
+
+- 2026-12-25 01:02, phases 1 and 2: core model, golden and property tests, five sourced chips, CLI. Next: the app.
+- 2026-12-25 00:57, phase 0: skeleton, CI and Pages workflow. Next: the core model.
