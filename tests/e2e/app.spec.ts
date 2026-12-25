@@ -191,8 +191,8 @@ test('imports JSON with parameters and a measured time', async ({ page }) => {
 test('the sweeps say where each chip turns compute bound', async ({ page }) => {
   await page.goto('./')
   const explore = page.getByRole('region', { name: 'When does a kernel turn compute bound?' })
-  await expect(explore).toContainText('H100 balances at 295 FLOP/byte for FP16. This kernel turns compute bound from batch 296.')
-  await expect(explore).toContainText('H100 balances at 20 FLOP/byte for FP32. This kernel turns compute bound once the cache holds 25.6 kB.')
+  await expect(explore).toContainText('H100 balances at 295 FLOP/byte for FP16. This kernel can turn compute bound from batch 296 at the earliest.')
+  await expect(explore).toContainText('H100 balances at 20 FLOP/byte for FP32. This kernel can turn compute bound once the cache holds at least 25.6 kB.')
   await explore.getByRole('slider', { name: /Cache size/ }).fill('10')
   await expect(explore).toContainText('OI 8 FLOP/byte')
   await expect(page).toHaveURL(/x=10,5/)

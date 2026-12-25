@@ -30,7 +30,7 @@ One line each: choice, then reason. Newest last.
 - FLOPs and bytes must be 0 or between 1 and 1e30, so no later product or ratio can overflow.
 - In number fields, commas may only group thousands. `1,5` is an error, not 15.
 - L2 and last-level cache roofs were skipped. No vendor page that could be opened gives a cache bandwidth, and secondary reports of AMD's figure disagree with each other.
-- The two sweeps use fixed cases (GEMM FP32 4096 cubed, LLM decode FP16 with 7e9 parameters), so they need one slider each. Other cases can be added as kernels.
+- The two sweeps use fixed cases (GEMM FP32 4096 cubed, LLM decode FP16 with 7e9 parameters), so they need one slider each. They use published chip values, not the what-if sliders, and their crossings are the earliest possible because traffic is a best case. Other cases can be added as kernels.
 - Crossing points are found by bisection on the kernel function itself, so no formula is written twice.
 - JSON import takes every kernel with its parameters. A test checks that the published schema matches the code.
 - The comparison is a view of the same page, set by the URL, so it needs no router. It uses published peaks and ignores the what-if sliders.

@@ -18,7 +18,7 @@ interface Sweep {
   hi: number
   whole: boolean
   show: (x: number) => string
-  /** Completes "H100 turns compute bound …". */
+  /** Completes "H100 can turn compute bound …". */
   crossing: (x: number) => string
   spec: (x: number) => KernelSpec
 }
@@ -32,7 +32,7 @@ const CACHE: Sweep = {
   hi: 26,
   whole: false,
   show: (x) => si(x * BYTES_PER_ELEMENT.fp32, 'B', 3),
-  crossing: (x) => `once the cache holds ${si(x * BYTES_PER_ELEMENT.fp32, 'B', 3)}`,
+  crossing: (x) => `once the cache holds at least ${si(x * BYTES_PER_ELEMENT.fp32, 'B', 3)}`,
   spec: (x) => ({ kind: 'gemm', precision: 'fp32', params: { n: 4096, cache: x } }),
 }
 const BATCH: Sweep = {
@@ -44,7 +44,7 @@ const BATCH: Sweep = {
   hi: 10,
   whole: true,
   show: (x) => num(x),
-  crossing: (x) => `from batch ${num(x)}`,
+  crossing: (x) => `from batch ${num(x)} at the earliest`,
   spec: (x) => ({ kind: 'llm', precision: 'fp16', params: { params: 7e9, batch: x } }),
 }
 
@@ -125,7 +125,7 @@ function SweepFigure({ sweep, power, chips, full, onPower, onAdd }: { sweep: Swe
         {lines.map(({ chip, balance, cross }) => (
           <li key={chip.id}>
             {chip.shortName} balances at {num(balance, 3)} FLOP/byte for {precisionLabel(precision)}. This kernel{' '}
-            {cross === null ? 'stays memory bound over this range.' : cross <= 2 ** sweep.lo ? 'is compute bound over this whole range.' : `turns compute bound ${sweep.crossing(cross)}.`}
+            {cross === null ? 'stays memory bound over this range.' : cross <= 2 ** sweep.lo ? 'can be compute bound over this whole range.' : `can turn compute bound ${sweep.crossing(cross)}.`}
           </li>
         ))}
       </ul>
@@ -148,7 +148,7 @@ export function Explore({ view: { explore, chips }, full, onChange, onAdd }: Pro
   return (
     <section className="explore" aria-labelledby="explore">
       <h2 id="explore">When does a kernel turn compute bound?</h2>
-      <p>The dark line is the kernel’s OI. Each coloured line is a chip’s balance point. Past the ring where they meet, compute is the limit.</p>
+      <p>The dark line is the kernel’s OI. Each coloured line is a chip’s balance point. Before the ring where they meet, memory is the limit. Past it, the kernel can be compute bound. These use published peaks and bandwidth, so what-if changes do not apply here.</p>
       {full && <p className="error">The chart is full. Remove a kernel before adding a point.</p>}
       <div className="sweeps">
         <SweepFigure sweep={CACHE} power={explore.cache} chips={chips} full={full} onPower={(cache) => onChange({ ...explore, cache })} onAdd={onAdd} />

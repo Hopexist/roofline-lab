@@ -27,7 +27,7 @@ So SAXPY is memory bound on an H100. Doubling the chip's compute changes nothing
 - Has nine kernel presets (SAXPY, dot, GEMV, GEMM, 7-point stencil, SpMV, FFT, Conv2D, LLM decode), plus custom kernels.
 - Compares a time you measured with the limit, on the chip you measured it on.
 - Scales FLOPs, bytes, bandwidth or peak to answer "what if".
-- Shows where GEMM turns compute bound as its cache grows, and LLM decode as its batch grows.
+- Shows the earliest point where GEMM can turn compute bound as its cache grows, and LLM decode as its batch grows.
 - Compares two chips side by side: bandwidth, peaks, balance points and your kernels.
 - Imports kernels from CSV, or from JSON with a [published schema](public/kernels.schema.json), and says which entry has an error. Exports results as CSV and the chart as SVG.
 - Keeps the whole view in the URL, so a link reopens it.
