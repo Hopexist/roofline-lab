@@ -157,7 +157,7 @@ export function Measured({ onLoad }: { onLoad: () => void }) {
                 <td className="n">{rate(r.attainable, 4)}</td>
                 <td className="n">
                   {rate(r.achieved, 4)}
-                  {r === RISING && <small className="beside">throttled state, see below</small>}
+                  {r === RISING && <small className="beside">throttled state</small>}
                 </td>
                 <td className="n">
                   <b>{pct(r.efficiency)}</b>
