@@ -27,11 +27,11 @@ function main() {
     },
   })
   const text = values as Record<string, string | undefined>
-  if (values.help || !values.kernel) {
+  if (values.help) {
     console.log(HELP)
-    if (!values.help) process.exitCode = 1
     return
   }
+  if (!values.kernel) throw new InputError(`--kernel is required.\n\n${HELP}`)
 
   const kind = values.kernel as string
   if (!isKernelKind(kind)) throw new InputError(`Unknown kernel "${kind}". Choose from: ${KERNEL_KINDS.join(', ')}.`)

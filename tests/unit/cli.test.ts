@@ -21,15 +21,17 @@ describe('CLI', () => {
     for (const part of ['4.1791 ms', '6.8661 ms', '2.6415 ms']) expect(stdout).toContain(part)
   })
   it.each([
+    [['--chip', 'h100-sxm', '--json'], /--kernel is required/],
     [['--kernel', 'nope'], /Unknown kernel/],
     [['--kernel', 'saxpy', '--n', 'abc'], /must be a number/],
     [['--kernel', 'saxpy', '--chip', 'x'], /Unknown chip/],
     [['--kernel', 'saxpy', '--bogus', '1'], /Unknown option/],
     [['--kernel', 'saxpy', '--measured-ms', '1'], /exactly one --chip/],
   ])('explains bad input %o', (args, message) => {
-    const { stderr, status } = cli(...args)
+    const { stdout, stderr, status } = cli(...args)
     expect(status).toBe(1)
     expect(stderr).toMatch(message)
+    expect(stdout).toBe('')
     expect(stderr).not.toContain('at main')
   })
 })
