@@ -108,7 +108,7 @@ Rows without a note are memory bound on all three chips.
 ## Honesty rules
 
 - A roofline is an upper bound. Write "attainable" or "at best", never "will run at".
-- Do not claim measured GPU results. This project has none unless a user types them in.
+- Claim measured GPU results only for the runs in `data/measured` (NVIDIA T4). Every other chip is theoretical unless a user types a time in.
 - README claims must match what the code does today.
 
 ## UI rules
